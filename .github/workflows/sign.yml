@@ -104,6 +104,9 @@ jobs:
           for leg in $(jq -r '.fp5[] | "bluespin-fp5:\(.fedora_branch)"' plan.json); do
             sign_ref "${leg}"
           done
+          for leg in $(jq -r '(.server // [])[] | "bluespin-server:\(.fedora_branch)"' plan.json); do
+            sign_ref "${leg}"
+          done
 
           # The branch indexes the manifest job stitched; the floating
           # aliases point at these same digests, so one signature covers

@@ -58,7 +58,8 @@ jobs:
             [ (.bluespin[] | {platform: "bluespin", fedora_branch, arch}),
               (.dx[] | {platform: "bluespin-dx", fedora_branch, arch}),
               (.surface[] | {platform: "bluespin-surface", fedora_branch, arch}),
-              (.fp5[] | {platform: "bluespin-fp5", fedora_branch, arch}) ]' plan.json)"
+              (.fp5[] | {platform: "bluespin-fp5", fedora_branch, arch}),
+              ((.server // [])[] | {platform: "bluespin-server", fedora_branch, arch}) ]' plan.json)"
           {
             echo "legs=${legs}"
             echo "event=$(jq -r .event plan.json)"

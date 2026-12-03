@@ -6,7 +6,8 @@
 # the nightly build exactly what ships: bluespin on x86 for 44 and 45
 # and on arm for 45 (arm's stable branch, and the generic UEFI image the
 # fp5 device layer builds FROM exactly as dx and surface build FROM the
-# amd64 instance), dx and surface on 44 and 45, fp5 on 45. Rawhide is in
+# amd64 instance), dx and surface on 44 and 45, fp5 on 45, and
+# bluespin-server -- on its own base, Fedora bootc -- on 45. Rawhide is in
 # no default matrix: its legs are opt-in, by ci label on a pull request
 # or by dispatch. Every floating bluespin tag -- the branches 44 and
 # 45, the channels latest/next/rolling (stable, branched, rawhide), the
@@ -28,9 +29,11 @@
 #   ci-surface          + bluespin-surface          (45, amd64), implies ci
 #   ci-arm              bluespin, stable arm        (45, arm64)
 #   ci-fp5              + bluespin-fp5              (45, arm64), implies ci-arm
+#   ci-server           bluespin-server             (45, amd64), its own base
 #   *-rawhide           the same legs on rawhide (ci-rawhide,
 #                       ci-dx-rawhide, ci-surface-rawhide, ci-arm-rawhide,
-#                       ci-fp5-rawhide), same implications per branch
+#                       ci-fp5-rawhide, ci-server-rawhide), same implications
+#                       per branch
 #   *-installer         a live installer ISO from the very image the leg
 #                       builds: ci-installer, ci-arm-installer,
 #                       ci-surface-installer and their -rawhide forms --
@@ -90,10 +93,10 @@ on:
         required: false
         default: '["44", "45", "rawhide"]'
       platforms:
-        description: 'Platforms to build, comma-separated: bluespin, bluespin-arm, dx, surface, fp5'
+        description: 'Platforms to build, comma-separated: bluespin, bluespin-arm, dx, surface, fp5, server'
         type: string
         required: false
-        default: 'bluespin,bluespin-arm,dx,surface,fp5'
+        default: 'bluespin,bluespin-arm,dx,surface,fp5,server'
 
 # A labeled run adds legs to what already ran for this SHA -- it must
 # not cancel the run it is extending (the plan job reuses those legs),
@@ -120,6 +123,7 @@ jobs:
       dx: ${{ steps.plan.outputs.dx }}
       surface: ${{ steps.plan.outputs.surface }}
       fp5: ${{ steps.plan.outputs.fp5 }}
+      server: ${{ steps.plan.outputs.server }}
       bluespin_installer: ${{ steps.plan.outputs.bluespin_installer }}
       surface_installer: ${{ steps.plan.outputs.surface_installer }}
       fp5_disk: ${{ steps.plan.outputs.fp5_disk }}
@@ -142,7 +146,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bluespin='[]'; dx='[]'; surface='[]'; fp5='[]'
+          bluespin='[]'; dx='[]'; surface='[]'; fp5='[]'; server='[]'
           bluespin_installer='[]'
           surface_installer='[]'; fp5_disk='[]'
           base_runs='{}'
@@ -157,6 +161,7 @@ jobs:
             declare -A want=()
             for l in ci ci-rawhide ci-arm ci-arm-rawhide ci-dx ci-dx-rawhide \
                      ci-surface ci-surface-rawhide ci-fp5 ci-fp5-rawhide \
+                     ci-server ci-server-rawhide \
                      ci-installer ci-arm-installer \
                      ci-surface-installer ci-fp5-disk \
                      ci-rawhide-installer ci-arm-rawhide-installer \
@@ -193,6 +198,8 @@ jobs:
             [[ -n "${want[ci-surface-rawhide]:-}" ]] && add surface '{"fedora_branch":"rawhide","arch":"amd64"}'
             [[ -n "${want[ci-fp5]:-}" ]] && add fp5 '{"fedora_branch":"45","arch":"arm64"}'
             [[ -n "${want[ci-fp5-rawhide]:-}" ]] && add fp5 '{"fedora_branch":"rawhide","arch":"arm64"}'
+            [[ -n "${want[ci-server]:-}" ]] && add server '{"fedora_branch":"45","arch":"amd64"}'
+            [[ -n "${want[ci-server-rawhide]:-}" ]] && add server '{"fedora_branch":"rawhide","arch":"amd64"}'
             [[ -n "${want[ci-installer]:-}" ]] && add bluespin_installer '"45-amd64"'
             [[ -n "${want[ci-arm-installer]:-}" ]] && add bluespin_installer '"45-arm64"'
             [[ -n "${want[ci-surface-installer]:-}" ]] && add surface_installer '"45-amd64"'
@@ -256,6 +263,7 @@ jobs:
               filter dx bluespin-dx no_media
               filter surface bluespin-surface surface_installer
               filter fp5 bluespin-fp5 fp5_disk
+              filter server bluespin-server no_media
 
               # Every variant leg INHERITS its base leg's image -- fp5
               # layers on the arm bluespin exactly as dx and surface
@@ -296,6 +304,8 @@ jobs:
               if [[ "${b}" == "45" || "${b}" == "rawhide" ]]; then
                 wants bluespin-arm && add bluespin "{\"fedora_branch\":\"${b}\",\"arch\":\"arm64\"}"
                 wants fp5 && add fp5 "{\"fedora_branch\":\"${b}\",\"arch\":\"arm64\"}"
+                # bluespin-server has a base for these two branches only
+                wants server && add server "{\"fedora_branch\":\"${b}\",\"arch\":\"amd64\"}"
               fi
             done
             true
@@ -314,6 +324,7 @@ jobs:
             done
             add bluespin '{"fedora_branch":"45","arch":"arm64"}'
             add fp5 '{"fedora_branch":"45","arch":"arm64"}'
+            add server '{"fedora_branch":"45","arch":"amd64"}'
           fi
 
           # The base legs this run builds, as <branch>-<arch> keys: a
@@ -326,6 +337,7 @@ jobs:
             echo "dx=${dx}"
             echo "surface=${surface}"
             echo "fp5=${fp5}"
+            echo "server=${server}"
             echo "bluespin_installer=${bluespin_installer}"
             echo "surface_installer=${surface_installer}"
             echo "fp5_disk=${fp5_disk}"
@@ -341,6 +353,7 @@ jobs:
             --argjson dx "${dx}" \
             --argjson surface "${surface}" \
             --argjson fp5 "${fp5}" \
+            --argjson server "${server}" \
             --argjson bluespin_installer "${bluespin_installer}" \
             --argjson surface_installer "${surface_installer}" \
             --argjson fp5_disk "${fp5_disk}" \
@@ -348,6 +361,7 @@ jobs:
             --arg pr "${PR_NUMBER}" \
             '{event: $event, pr: $pr,
               bluespin: $bluespin, dx: $dx, surface: $surface, fp5: $fp5,
+              server: $server,
               bluespin_installer: $bluespin_installer,
               surface_installer: $surface_installer, fp5_disk: $fp5_disk}' \
             > plan.json
@@ -645,4 +659,23 @@ jobs:
       # artifact and build FROM it
       from_image_artifact: ${{ github.event_name == 'pull_request' && format('image-bluespin-{0}-arm64', matrix.fedora_branch) || '' }}
       from_image_run_id: ${{ fromJSON(needs.plan.outputs.base_runs)[format('{0}-arm64', matrix.fedora_branch)] || '' }}
+    secrets: inherit
+
+  # bluespin-server builds on Fedora's own bootc base, not on the bluespin
+  # image, so it needs no base leg: a server leg stands alone on every event.
+  bluespin-server:
+    needs: plan
+    if: ${{ needs.plan.outputs.server != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.server) }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-oci.yml
+    with:
+      platform: bluespin-server
+      fedora_branch: ${{ matrix.fedora_branch }}
+      image_desc: "Bluespin Server"
     secrets: inherit

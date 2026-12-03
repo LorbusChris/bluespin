@@ -29,12 +29,14 @@ os_release_set() {
 # distinguish in VARIANT_ID, which is what Workstation does, so that is
 # what bluespin does too.
 set_image_identity() {
-    local platform=$1 fedora_version
+    # edition: the base it is built on, for VERSION -- every desktop platform
+    # is Silverblue, bluespin-server is Fedora's bootc base.
+    local platform=$1 edition=${2:-Silverblue} fedora_version
     fedora_version="$(sed -n 's/^VERSION_ID=//p' /usr/lib/os-release)"
     os_release_set NAME '"bluespin"'
     os_release_set ID 'fedora'
     os_release_set VARIANT_ID 'bluespin'
-    os_release_set VERSION "\"${FEDORA_BRANCH:-${fedora_version}} (Silverblue)\""
+    os_release_set VERSION "\"${FEDORA_BRANCH:-${fedora_version}} (${edition})\""
     os_release_set PRETTY_NAME "\"${platform} (Fedora Linux ${fedora_version})\""
     os_release_set CPE_NAME "\"cpe:/o:lorbuschris:bluespin:${fedora_version}\""
     os_release_set DEFAULT_HOSTNAME '"bluespin"'

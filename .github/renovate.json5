@@ -132,6 +132,7 @@
       description: 'Base image tags are branch names, not versions',
       matchPackageNames: [
         'quay.io/fedora-ostree-desktops/silverblue',
+        'quay.io/fedora/fedora-bootc',
       ],
       matchUpdateTypes: [
         'major',
@@ -150,6 +151,7 @@
       ],
       matchPackageNames: [
         'quay.io/fedora-ostree-desktops/silverblue',
+        'quay.io/fedora/fedora-bootc',
       ],
       pinDigests: false,
     },

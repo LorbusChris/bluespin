@@ -15,6 +15,7 @@ ones live in [docs/desktop-defaults.md](docs/desktop-defaults.md).
 | `ghcr.io/lorbuschris/bluespin-dx` | Adds the developer layer ([dx.sh](build_files/dx.sh)): virtualisation, containers, tracing and packaging tools |
 | `ghcr.io/lorbuschris/bluespin-surface` | Replaces the kernel with a [linux-surface](https://github.com/linux-surface/linux-surface)-patched kernel + `iptsd`, built in our [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR, for Microsoft Surface devices |
 | `ghcr.io/lorbuschris/bluespin-fp5` | The phone (aarch64): the [pocketblue](https://github.com/pocketblue/pocketblue) device layer for the Fairphone 5, the [@mobility/gnome-mobile](https://copr.fedorainfracloud.org/coprs/g/mobility/gnome-mobile/) shell and the [@mobility/sc7280](https://copr.fedorainfracloud.org/coprs/g/mobility/sc7280/) kernel, plus telephony ([fp5.sh](build_files/fp5.sh)) -- the device layer on the generic aarch64 bluespin image |
+| `ghcr.io/lorbuschris/bluespin-server` | The headless one, on Fedora's own [bootc base](https://quay.io/repository/fedora/fedora-bootc) rather than Silverblue: file sharing, IMAP, UPS monitoring, backups, RAID and disk health, firewalld and Cockpit ([server.sh](build_files/server.sh)). amd64 only |
 
 Each platform is built per Fedora branch, and the branch is the tag:
 `bluespin:45`, `bluespin-dx:rawhide`. Three channel aliases follow
@@ -99,6 +100,28 @@ leg built any other way would publish unsigned.
   `oras` on every edition, since install media is published as OCI
   artifacts and Fedora packages no oras, plus the developer set
   (`kubectl`, `helm`, `k9s`, `flux`, `argocd`, `grype`, `syft`).
+
+## The server image
+
+`bluespin-server` shares no layers with the desktop images: it builds on
+`quay.io/fedora/fedora-bootc` (`FEDORA_<BRANCH>_SERVER_BASE_IMAGE` in
+[bluespin.env](bluespin.env)), and only on 45 and rawhide. The CI label is
+`ci-server`.
+
+- **Packages:** Samba, Dovecot, NUT, restic, cifs-utils, msmtp and s-nail for
+  alert mail, mdadm and smartmontools, firewalld, zram, and Cockpit with its
+  Podman, storage, network, SELinux and ostree pages.
+- **Enabled in the image:** Cockpit (port 9090) and firewalld. The base
+  already enables `bootc-fetch-apply-updates.timer`; a host sets its update
+  window with a drop-in. Everything else (smb, dovecot, nut, smartd,
+  mdmonitor, backups) is the host's to enable, from its own `/etc`.
+- **SSH:** keys only. Password and keyboard-interactive logins are off, and
+  root may log in by key only.
+- **`/var`:** the image ships it empty. The state directories the packages
+  need are created at boot from a generated tmpfiles.d file.
+
+Install it with `bootc install to-disk` or `to-filesystem`, or switch an
+existing bootc system with `bootc switch ghcr.io/lorbuschris/bluespin-server:45`.
 
 ## Secure Boot
 
