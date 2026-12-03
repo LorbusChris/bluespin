@@ -114,3 +114,6 @@ jobs:
           for leg in $(jq -r '.fp5[].fedora_branch' plan.json); do
             attest_leg bluespin-fp5 "${leg}"
           done
+          for leg in $(jq -r '(.server // [])[].fedora_branch' plan.json); do
+            attest_leg bluespin-server "${leg}"
+          done
