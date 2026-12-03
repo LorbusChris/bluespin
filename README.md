@@ -119,6 +119,13 @@ leg built any other way would publish unsigned.
   root may log in by key only.
 - **`/var`:** the image ships it empty. The state directories the packages
   need are created at boot from a generated tmpfiles.d file.
+- **`/usr/local`:** a link to `/var/usrlocal`, as on Silverblue and Fedora
+  CoreOS, so a host can keep its own scripts there. fedora-bootc ships it as
+  read-only image content.
+- **Group memberships:** a package that adds its user to one of the base's
+  system groups (NUT to `dialout` and `tty`) gets that membership as a
+  systemd userdb drop-in in `/usr/lib/userdb`. `systemd-sysusers` can't add
+  it to `/usr/lib/group`, where those groups live.
 
 Install it with `bootc install to-disk` or `to-filesystem`, or switch an
 existing bootc system with `bootc switch ghcr.io/lorbuschris/bluespin-server:45`.
