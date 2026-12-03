@@ -3,6 +3,7 @@
 #   base (Fedora Silverblue) -> bluespin -> dx
 #                                        -> surface
 #                                        -> fp5 (aarch64)
+#   base (Fedora bootc)      -> server
 #
 # Every platform is built per Fedora branch; the branch's base comes in as
 # BASE_IMAGE from bluespin.env (digests pinned in one place, Renovate
@@ -131,6 +132,21 @@ RUN --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=bind,from=ctx,source=/,target=/ctx \
     /ctx/build_files/fp5.sh && \
     /ctx/build_files/variant-finish.sh bluespin-fp5
+
+RUN bootc container lint
+
+# The server: the one platform not layered on Silverblue. A headless image
+# on Fedora's own bootc base -- `just build bluespin-server` passes the
+# branch's FEDORA_<BRANCH>_SERVER_BASE_IMAGE as BASE_IMAGE -- so it shares no
+# layers with the desktop family. See build_files/server.sh.
+FROM base AS server
+
+ARG IMAGE_NAME=bluespin-server
+ARG FEDORA_BRANCH
+
+RUN --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=bind,from=ctx,source=/,target=/ctx \
+    /ctx/build_files/server.sh
 
 RUN bootc container lint
 

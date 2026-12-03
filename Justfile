@@ -97,7 +97,8 @@ sudoif command *args:
 # Build one platform on one Fedora branch: `just build bluespin-dx rawhide`.
 #
 # The branch is the image tag. Its base comes from bluespin.env
-# (FEDORA_<BRANCH>_BASE_IMAGE, a floating tag on purpose -- see there) and goes to
+# (FEDORA_<BRANCH>_BASE_IMAGE, or FEDORA_<BRANCH>_SERVER_BASE_IMAGE for
+# bluespin-server; floating tags on purpose -- see there) and goes to
 # the one Containerfile as BASE_IMAGE; build.sh branches on IMAGE_NAME for the
 # platform and detects the base it landed on.
 # arch: only for cross-arch platforms; empty means the host arch, which is what
@@ -107,7 +108,12 @@ build $target_image=image_name $fedora_branch=default_fedora_branch $arch="":
     set -euox pipefail
 
     tag="${fedora_branch}"
-    base_var="FEDORA_${fedora_branch^^}_BASE_IMAGE"
+    # bluespin-server builds on Fedora's bootc base, not on Silverblue.
+    if [[ "${target_image##*/}" == "bluespin-server" ]]; then
+        base_var="FEDORA_${fedora_branch^^}_SERVER_BASE_IMAGE"
+    else
+        base_var="FEDORA_${fedora_branch^^}_BASE_IMAGE"
+    fi
     base="${!base_var:-}"
     if [[ -z "${base}" ]]; then
         echo "no base image for Fedora ${fedora_branch}: set ${base_var} in bluespin.env" >&2
@@ -155,6 +161,7 @@ build $target_image=image_name $fedora_branch=default_fedora_branch $arch="":
         bluespin-dx) BUILD_ARGS+=("--target" "dx") ;;
         bluespin-surface) BUILD_ARGS+=("--target" "surface") ;;
         bluespin-fp5) BUILD_ARGS+=("--target" "fp5") ;;
+        bluespin-server) BUILD_ARGS+=("--target" "server") ;;
         *)
             echo "no Containerfile stage for platform '${target_image##*/}'" >&2
             exit 1
