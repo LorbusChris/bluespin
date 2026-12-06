@@ -16,7 +16,7 @@
 set -xeuo pipefail
 
 # renovate: datasource=github-releases depName=starship/starship
-STARSHIP_VERSION=v1.27.0
+STARSHIP_VERSION=v1.28.0
 STARSHIP_SHA256_x86_64=3b94758850901717eb36aa1b53f8492c1322506ec6d41273bc6151e79ed8e4a1
 STARSHIP_SHA256_aarch64=341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d
 
