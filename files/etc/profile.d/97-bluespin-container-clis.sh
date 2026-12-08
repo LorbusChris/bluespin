@@ -13,7 +13,7 @@
 # regex manager also scans this file).
 
 KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.37.3@sha256:82f06779a0dcd86225ffdb96c005418b9716093a39907a5ecf686d7a22e6b788
-HELM_IMAGE=docker.io/alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
+HELM_IMAGE=docker.io/alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a82853224c8ea70eed5aaddc107482d0589ba
 K9S_IMAGE=docker.io/derailed/k9s:v0.60.0@sha256:c4ec49fa0f2328f7dcbcad776a034a3c54bffc7054d8d6d56011cba3fd2a05b4
 FLUX_IMAGE=ghcr.io/fluxcd/flux-cli:v2.10.1@sha256:0253c5c82a8d98858f33dfe722afdfde83aa17dce05571f5846c26ea40d71b50
 ARGOCD_IMAGE=quay.io/argoproj/argocd:v3.6.4@sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121
