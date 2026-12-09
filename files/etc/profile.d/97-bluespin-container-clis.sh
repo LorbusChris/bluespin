@@ -12,7 +12,7 @@
 # The images are pinned tag@digest and Renovate follows them (the *_IMAGE=
 # regex manager also scans this file).
 
-KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.37.3@sha256:82f06779a0dcd86225ffdb96c005418b9716093a39907a5ecf686d7a22e6b788
+KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.37.4@sha256:ffa73f706fa1bd37dee6b5300670334b0275a8754ac263f7623b1ff51e219c21
 HELM_IMAGE=docker.io/alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a82853224c8ea70eed5aaddc107482d0589ba
 K9S_IMAGE=docker.io/derailed/k9s:v0.60.0@sha256:c4ec49fa0f2328f7dcbcad776a034a3c54bffc7054d8d6d56011cba3fd2a05b4
 FLUX_IMAGE=ghcr.io/fluxcd/flux-cli:v2.10.1@sha256:0253c5c82a8d98858f33dfe722afdfde83aa17dce05571f5846c26ea40d71b50
