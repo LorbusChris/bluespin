@@ -17,7 +17,7 @@ HELM_IMAGE=docker.io/alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a828532
 K9S_IMAGE=docker.io/derailed/k9s:v0.60.0@sha256:c4ec49fa0f2328f7dcbcad776a034a3c54bffc7054d8d6d56011cba3fd2a05b4
 FLUX_IMAGE=ghcr.io/fluxcd/flux-cli:v2.10.2@sha256:93ea80c999baa0638323fda24a74780ec74ae28c2866f8a1c8dfb39d0466122f
 ARGOCD_IMAGE=quay.io/argoproj/argocd:v3.6.7@sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910
-GRYPE_IMAGE=docker.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
+GRYPE_IMAGE=docker.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77
 SYFT_IMAGE=docker.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
 ORAS_IMAGE=ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
 
