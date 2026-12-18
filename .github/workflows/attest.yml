@@ -67,7 +67,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # be careful when upgrading major versions
-          cosign-release: 'v3.1.6'
+          cosign-release: 'v3.1.7'
 
       - name: Attest every leg's SBOM
         if: steps.gate.outputs.skip == 'false'
