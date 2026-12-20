@@ -43,7 +43,7 @@ Checked on 2026-10-18 against the installed Fedora 44 packages and the
 ## 1. Swap sized for the machine
 
 Files: [zram-generator.conf](../files/etc/systemd/zram-generator.conf),
-[60-bluespin-swap.conf](../files/usr/lib/sysctl.d/60-bluespin-swap.conf),
+[60-bluespin-swap.conf](../files/etc/sysctl.d/60-bluespin-swap.conf),
 [var-swap-swapfile.swap](../files/usr/lib/systemd/system/var-swap-swapfile.swap).
 
 The zram file is the main file in `/etc` rather than a `/usr/lib` drop-in

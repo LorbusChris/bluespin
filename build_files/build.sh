@@ -405,8 +405,8 @@ systemctl enable tailscaled.service
 # shipped enabled, inert until the file exists.
 install -Dm0644 /ctx/files/etc/systemd/zram-generator.conf \
     /etc/systemd/zram-generator.conf
-install -Dm0644 /ctx/files/usr/lib/sysctl.d/60-bluespin-swap.conf \
-    /usr/lib/sysctl.d/60-bluespin-swap.conf
+install -Dm0644 /ctx/files/etc/sysctl.d/60-bluespin-swap.conf \
+    /etc/sysctl.d/60-bluespin-swap.conf
 install -Dm0644 /ctx/files/usr/lib/systemd/system/var-swap-swapfile.swap \
     /usr/lib/systemd/system/var-swap-swapfile.swap
 systemctl enable var-swap-swapfile.swap
