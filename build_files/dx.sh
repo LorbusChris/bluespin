@@ -207,7 +207,7 @@ dnf -y copr disable lorbus/NetworkManager
 # reminder to update the hash from the release's cosign_checksums.txt.
 # renovate: datasource=github-releases depName=sigstore/cosign
 COSIGN_VERSION=v3.1.7
-COSIGN_RPM_SHA256=02fd4fe524932ccba09f7762fce76be35e5570d2023a1093cce776eefc6b62df
+COSIGN_RPM_SHA256=8165d643c96301b28e9afc93ef1d4f5c700dfae2ff82b397c913c9ce64a5f801
 cosign_rpm="$(mktemp -d)/cosign.rpm"
 curl -fsSL --retry 3 -o "${cosign_rpm}" \
     "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-${COSIGN_VERSION#v}-1.x86_64.rpm"
