@@ -285,6 +285,7 @@ lists only Flathub apps.
 | GNOME Extensions Store (`org.tunaos.ExtensionsStore`, [tuna-os/gnome-extensions-store](https://github.com/tuna-os/gnome-extensions-store)) | Extension Manager | on Flathub; it also installs unreviewed extensions from git links, so weigh that when it gets there |
 | Letter (`io.github.stalvatero.Letter`, [stalvatero/letter](https://github.com/stalvatero/letter)) | a GNOME Online Accounts / EDS mail client next to Thunderbird | on Flathub, with aarch64 |
 | Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
+| Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |
 
 SparkleShare is not a candidate: abandoned upstream, on an end-of-life
 runtime. SyncThingy (extra) covers file sync.
