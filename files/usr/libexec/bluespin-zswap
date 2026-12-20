@@ -1,0 +1,22 @@
+#!/usr/bin/bash
+# zswap in front of the swap file, off without it: zram is the swap then, and
+# zswap must never compress pages on their way into zram. Set both ways, so
+# the kernel's compiled-in default does not matter. See
+# docs/memory-pressure.md.
+set -euo pipefail
+
+params=/sys/module/zswap/parameters
+
+if [ ! -d "${params}" ]; then
+    echo "this kernel has no zswap"
+    exit 0
+fi
+
+if [ -e /var/swap/swapfile ]; then
+    # zstd, as for zram; the kernel falls back to its default without it
+    echo zstd >"${params}/compressor" || :
+    echo Y >"${params}/enabled"
+else
+    echo N >"${params}/enabled"
+fi
+echo "zswap enabled=$(cat "${params}/enabled") compressor=$(cat "${params}/compressor")"

@@ -1,0 +1,16 @@
+[Unit]
+# zswap on in front of the swap file, off without it (zram then). See
+# docs/memory-pressure.md.
+Description=zswap in front of the swap file
+DefaultDependencies=no
+RequiresMountsFor=/var
+After=bluespin-swapfile-setup.service
+Before=dev-zram0.swap var-swap-swapfile.swap swap.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/bluespin-zswap
+
+[Install]
+WantedBy=swap.target

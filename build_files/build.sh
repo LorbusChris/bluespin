@@ -398,18 +398,30 @@ install -Dm0644 /ctx/files/etc/yum.repos.d/tailscale.repo \
 dnf -y install --enablerepo=tailscale-stable tailscale
 systemctl enable tailscaled.service
 
-# Swap headroom, on every platform -- the incident and the reasoning are in
-# docs/memory-pressure.md. zram past Fedora's flat 8 GB cap (the phone's
-# device layer lays its own file over this one), two sysctls for a
-# zram-first machine, and the swap unit `ujust setup-swapfile` fills:
-# shipped enabled, inert until the file exists.
+# Swap, on every platform -- docs/memory-pressure.md. With a swap file,
+# zswap in front of it and zram off; without one, zram; never both. The file
+# is created on first boot where the disk suits it (fp5.sh and live.sh opt
+# out). zram past Fedora's flat 8 GB cap for the machines without one, and
+# the swap sysctls.
 install -Dm0644 /ctx/files/etc/systemd/zram-generator.conf \
     /etc/systemd/zram-generator.conf
-install -Dm0644 /ctx/files/usr/lib/sysctl.d/60-bluespin-swap.conf \
-    /usr/lib/sysctl.d/60-bluespin-swap.conf
-install -Dm0644 /ctx/files/usr/lib/systemd/system/var-swap-swapfile.swap \
-    /usr/lib/systemd/system/var-swap-swapfile.swap
-systemctl enable var-swap-swapfile.swap
+install -Dm0644 /ctx/files/etc/sysctl.d/60-bluespin-swap.conf \
+    /etc/sysctl.d/60-bluespin-swap.conf
+for unit in \
+    var-swap-swapfile.swap \
+    bluespin-swapfile-setup.service \
+    bluespin-zswap.service \
+    systemd-zram-setup@zram0.service.d/50-bluespin-swapfile.conf \
+    dev-zram0.swap.d/50-bluespin-swapfile.conf; do
+    install -Dm0644 "/ctx/files/usr/lib/systemd/system/${unit}" \
+        "/usr/lib/systemd/system/${unit}"
+done
+install -Dm0755 /ctx/files/usr/libexec/bluespin-swapfile-setup \
+    /usr/libexec/bluespin-swapfile-setup
+install -Dm0755 /ctx/files/usr/libexec/bluespin-zswap \
+    /usr/libexec/bluespin-zswap
+systemctl enable var-swap-swapfile.swap bluespin-swapfile-setup.service \
+    bluespin-zswap.service
 
 ############################################################################
 # 4. Signing. Every image we publish is cosign-signed, so every image must

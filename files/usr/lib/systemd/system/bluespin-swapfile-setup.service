@@ -1,0 +1,20 @@
+[Unit]
+# Creates the swap file once per machine, where the disk suits it; zram,
+# zswap and the swap unit follow from whether it exists. Ordered before all
+# three, so the boot that creates it already runs on it. See
+# docs/memory-pressure.md.
+Description=Create the swap file zswap sits in front of
+DefaultDependencies=no
+RequiresMountsFor=/var
+After=systemd-remount-fs.service
+Before=bluespin-zswap.service systemd-zram-setup@zram0.service dev-zram0.swap
+Before=var-swap-swapfile.swap swap.target
+ConditionPathExists=!/var/lib/bluespin/swapfile-setup
+ConditionPathExists=!/var/swap/swapfile
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/bluespin-swapfile-setup
+
+[Install]
+WantedBy=swap.target

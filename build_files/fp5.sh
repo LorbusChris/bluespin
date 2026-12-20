@@ -26,6 +26,13 @@ GNOME_MOBILE_REPO='copr:copr.fedorainfracloud.org:group_mobility:gnome-mobile'
 ############################################################################
 fp5_install_device_files
 
+# Swap: the bluespin zram curve (all of RAM on this 8 GB phone) back over
+# pocketblue's ram * 2, and no swap file on first boot -- on a phone,
+# killing an app beats paging to flash. docs/memory-pressure.md.
+install -Dm0644 /ctx/files/etc/systemd/zram-generator.conf \
+    /etc/systemd/zram-generator.conf
+systemctl disable bluespin-swapfile-setup.service
+
 ############################################################################
 # GATE -- before any package work.
 #

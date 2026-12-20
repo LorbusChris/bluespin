@@ -2,8 +2,9 @@
 
 What bluespin does when a session outgrows RAM, and why. Implemented in
 [build_files/build.sh](../build_files/build.sh) (every platform) and
-[build_files/dx.sh](../build_files/dx.sh) (the VS Code box); the
-per-machine swap file is `ujust setup-swapfile`
+[build_files/dx.sh](../build_files/dx.sh) (the VS Code box); switching a
+machine between zram and a swap file is `ujust setup-swapfile` /
+`ujust remove-swapfile`
 ([60-custom.just](../files/usr/share/bluespin/just/60-custom.just)).
 
 ## The incident
@@ -32,33 +33,78 @@ Checked on 2026-10-18 against the installed Fedora 44 packages and the
 
 | | Fedora | Bluefin | Bazzite | bluespin |
 | --- | --- | --- | --- | --- |
-| zram size | `min(ram, 8192)`: all of RAM up to 8 GB, a flat 8 GB above ([F34 change](https://fedoraproject.org/wiki/Changes/Scale_ZRAM_to_full_memory_size), aimed at installing on small machines; the cap is not explained) | Fedora's | desktop images: `min(ram / 2, 16384)` | `min(max(ram / 2, min(ram, 8192)), 16384)`: Fedora's curve up to 16 GB of RAM, half of RAM above, capped at 16 GB -- 4/8/8/16/16 GB for 4/8/16/32/64 GB machines |
+| zram size | `min(ram, 8192)`: all of RAM up to 8 GB, a flat 8 GB above ([F34 change](https://fedoraproject.org/wiki/Changes/Scale_ZRAM_to_full_memory_size), aimed at installing on small machines; the cap is not explained) | Fedora's | desktop images: `min(ram / 2, 16384)` | machines without a swap file, the phone included: `min(max(ram / 2, min(ram, 8192)), 16384)`: Fedora's curve up to 16 GB of RAM, half of RAM above, capped at 16 GB -- 4/8/8/16/16 GB for 4/8/16/32/64 GB machines |
 | zram compression | lzo-rle (kernel default) | Fedora's | zstd | zstd: markedly better on heap-shaped memory (the lzo-rle ratio measured on this workload was 2.5:1) for CPU a desktop has to spare |
-| `vm.page-cluster` | 3 (8-page swap read-ahead) | Fedora's | Deck image 0, desktop images 3 | 0: read-ahead buys nothing on zram and little on NVMe, and evicts what is still needed |
-| `vm.swappiness` | 60 | Fedora's | Deck image 180 (with watermark and dirty-bytes tweaks), desktop images 60 | 100: idle heaps go to zram before the file cache that keeps the desktop responsive; not 180 because the evidence for it is anecdotal and a disk file sits behind zram here |
-| disk swap | none since F33 | none | none | on request: `ujust setup-swapfile [SIZE]` (default 32G) |
+| `vm.page-cluster` | 3 (8-page swap read-ahead) | Fedora's | Deck image 0, desktop images 3 | 0: read-ahead buys nothing from zram or the zswap pool and little on NVMe, and evicts what is still needed |
+| `vm.swappiness` | 60 | Fedora's | Deck image 180 (with watermark and dirty-bytes tweaks), desktop images 60 | 100: idle heaps go to swap before the file cache that keeps the desktop responsive; not 180 because the evidence for it is anecdotal. In `/etc/sysctl.d` so tuned's profiles do not override it |
+| disk swap | none since F33 | none | none | a swap file with zswap (zstd) in front and zram off, created on first boot where the disk suits it (see below) |
 | systemd-oomd | per-slice pressure kill at 80% for 20 s, [raised from 50% in 2023](https://pagure.io/fedora-workstation/issue/358); swap-based kill removed in F37 | Fedora's | Fedora's | Fedora's (see below) |
 | per-app memory limits | none | none | none | VS Code boxed on dx (see below) |
 
-## 1. Swap sized for the machine
+## 1. zram or zswap
 
 Files: [zram-generator.conf](../files/etc/systemd/zram-generator.conf),
-[60-bluespin-swap.conf](../files/usr/lib/sysctl.d/60-bluespin-swap.conf),
-[var-swap-swapfile.swap](../files/usr/lib/systemd/system/var-swap-swapfile.swap).
+[60-bluespin-swap.conf](../files/etc/sysctl.d/60-bluespin-swap.conf),
+[var-swap-swapfile.swap](../files/usr/lib/systemd/system/var-swap-swapfile.swap),
+[bluespin-swapfile-setup](../files/usr/libexec/bluespin-swapfile-setup) and
+[bluespin-zswap](../files/usr/libexec/bluespin-zswap) with their units, and
+the zram drop-ins under
+[files/usr/lib/systemd/system](../files/usr/lib/systemd/system).
 
-The zram file is the main file in `/etc` rather than a `/usr/lib` drop-in
-because the phone's device layer ships its own main file (`ram * 2`) over
-it; a drop-in would override that one too. The phone keeps its zram and
-gets the sysctls.
+The rule, after
+[Surviving the RAMpocalypse](https://blog.bosscher.ch/posts/linux_memory_hierarchy/)
+(Laurens Bosscher, December 2026): zram where there is no disk swap; with
+disk swap, zswap in front of it; never both. zram stacked over a disk file
+inverts the LRU -- pages that reach zram stay there however cold they get,
+while newer ones go to disk -- and zswap over zram compresses every page
+twice. zswap keeps recent pages in a compressed pool in RAM and its
+shrinker writes the cold ones out to disk.
 
-`ujust setup-swapfile` creates `/var/swap/swapfile` in its own btrfs
-subvolume (a swap file pins its extents, so the subvolume holding it can
+So **whether `/var/swap/swapfile` exists decides**, at every boot:
+
+| | zram | zswap | swap |
+| --- | --- | --- | --- |
+| file present | off (drop-ins on its units: `ConditionPathExists=!`) | on, zstd, Fedora's 20% pool, shrinker on | the file |
+| no file | on, the curve above | off | zram |
+
+`bluespin-zswap.service` sets zswap both ways, so the kernel's compiled-in
+default does not matter (Fedora's, the sc7280 and the surface kernels all
+build it off).
+
+**The file is created once per machine**, by `bluespin-swapfile-setup.service`
+at the first boot of an image that has it -- existing installs included --
+before any swap starts, so that boot already runs on it. It stays on zram,
+as the post's rows for slow storage do, when:
+
+- `/var` is not btrfs,
+- a disk under `/var` is eMMC/SD (`mmcblk*`) or rotational,
+- the file would come out under 4 GiB, or
+- creating it would leave less than 10% of the filesystem free.
+
+The size is RAM, rounded up, at most 32 GiB and a tenth of the filesystem:
+16 GiB for 16 GB of RAM on a 256 GB disk, 32 GiB on the 64 GB workstation
+above. The outcome (`created 32G`, `skipped: ...`, `failed: ...`) goes to
+the journal and to `/var/lib/bluespin/swapfile-setup`, which keeps the
+service from deciding again. The file gets its own btrfs subvolume,
+`/var/swap`: a swap file pins its extents, so the subvolume holding it can
 never be snapshotted, and that restriction should not land on `/var`
-itself). The swap unit ships enabled on every platform at priority 10
-behind zram's 100, gated on `ConditionPathExists`, so it is inert until
-the file exists and the image carries no per-machine state. No SELinux
-relabelling: systemd activates swap through `swapon`, which transitions to
-`fsadm_t`, a domain the policy leaves unconfined for files.
+itself. No SELinux relabelling: systemd activates swap through `swapon`,
+which transitions to `fsadm_t`, a domain the policy leaves unconfined for
+files.
+
+Not everywhere: the phone (fp5.sh) and the live session (live.sh) disable
+the service and stay on zram -- on a phone, killing an app beats paging to
+flash. The phone gets the zram curve above, laid back over pocketblue's
+`ram * 2`. bluespin-server has its own base and Fedora's zram defaults.
+
+**Switching by hand**, without a reboot:
+
+- `ujust setup-swapfile [SIZE]` creates the file (the size above by
+  default; only btrfs is checked), starts it, turns zram off -- its pages
+  move to RAM or the file, slow if it is full -- and then zswap on.
+- `ujust remove-swapfile` turns zswap off, swaps the file back into RAM
+  (and stops if RAM cannot take it), deletes it and starts zram. The stamp
+  stays, so the machine stays on zram until `setup-swapfile`.
 
 Swap alone only moves the wall. What keeps the desktop usable is the next
 layer.
@@ -128,6 +174,7 @@ where Fedora put it. A machine that wants it lower can drop
 
 All of it is drop-ins and defaults, so the usual rules apply: a file of the
 same name under `/etc/systemd/user/<dir>/` replaces the shipped drop-in,
-`/etc/systemd/zram-generator.conf` is yours to edit (bootc keeps local edits
-across updates), and a higher-numbered `/etc/sysctl.d/*.conf` wins over
-`60-bluespin-swap.conf`.
+`/etc/systemd/zram-generator.conf` and `/etc/sysctl.d/60-bluespin-swap.conf`
+are yours to edit (bootc keeps local edits across updates), and
+`ujust setup-swapfile` / `ujust remove-swapfile` move a machine between
+zram and a swap file for good.

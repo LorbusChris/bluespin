@@ -1,0 +1,124 @@
+#!/usr/bin/bash
+# Creates the swap file zswap sits in front of. zram, zswap and the swap unit
+# follow from whether it exists -- see docs/memory-pressure.md.
+#
+#   bluespin-swapfile-setup                       once per machine, at boot
+#                                                 (bluespin-swapfile-setup.service),
+#                                                 where the disk suits it
+#   bluespin-swapfile-setup --force [--size SIZE] ujust setup-swapfile
+#   bluespin-swapfile-setup --dry-run [...]       print the decision only
+#
+# Every outcome lands in the stamp, so the boot service decides only once.
+set -euo pipefail
+
+file=/var/swap/swapfile
+stamp=/var/lib/bluespin/swapfile-setup
+force=0
+dry_run=0
+size=
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+    --force) force=1 ;;
+    --dry-run) dry_run=1 ;;
+    --size)
+        size=${2:?--size needs a value}
+        shift
+        ;;
+    *)
+        echo "usage: $0 [--force] [--size SIZE] [--dry-run]" >&2
+        exit 2
+        ;;
+    esac
+    shift
+done
+
+record() {
+    echo "$*"
+    if [ "${dry_run}" = 0 ]; then
+        mkdir -p "${stamp%/*}"
+        echo "$*" >"${stamp}"
+    fi
+}
+
+if [ -e "${file}" ]; then
+    echo "${file} exists already" >&2
+    exit 1
+fi
+
+fstype=$(stat -f -c %T /var)
+if [ "${fstype}" != btrfs ]; then
+    if [ "${force}" = 1 ]; then
+        echo "/var is ${fstype}; only btrfs is supported" >&2
+        exit 1
+    fi
+    record "skipped: /var is ${fstype}, not btrfs"
+    exit 0
+fi
+
+if [ -z "${size}" ]; then
+    gib=$((1024 * 1024 * 1024))
+    ram_kib=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+    read -r fs_bytes avail_bytes < <(df -B1 --output=size,avail /var | tail -n 1)
+
+    # RAM, rounded up, at most 32 GiB and a tenth of the filesystem
+    n=$(((ram_kib + 1024 * 1024 - 1) / (1024 * 1024)))
+    if [ "${n}" -gt 32 ]; then n=32; fi
+    if [ "${n}" -gt $((fs_bytes / gib / 10)) ]; then n=$((fs_bytes / gib / 10)); fi
+    if [ "${n}" -lt 1 ]; then n=1; fi
+    size="${n}G"
+
+    if [ "${force}" = 0 ]; then
+        # eMMC/SD and spinning disks stay on zram
+        source=$(findmnt -nvo SOURCE --target /var)
+        while read -r name type rota; do
+            [ "${type}" = disk ] || continue
+            case "${name}" in
+            mmcblk*)
+                record "skipped: /var is on ${name} (eMMC/SD)"
+                exit 0
+                ;;
+            esac
+            if [ "${rota}" = 1 ]; then
+                record "skipped: /var is on ${name}, a rotational disk"
+                exit 0
+            fi
+        done < <(lsblk -rnso NAME,TYPE,ROTA "${source}")
+
+        if [ "${n}" -lt 4 ]; then
+            record "skipped: the file would be only ${n} GiB"
+            exit 0
+        fi
+        if [ $((avail_bytes - n * gib)) -lt $((fs_bytes / 10)) ]; then
+            record "skipped: a ${n} GiB file would leave less than 10% of /var free"
+            exit 0
+        fi
+    fi
+fi
+
+if [ "${dry_run}" = 1 ]; then
+    echo "would create a ${size} swap file at ${file}"
+    exit 0
+fi
+
+new_subvol=0
+fail() {
+    rm -f "${file}"
+    if [ "${new_subvol}" = 1 ]; then
+        btrfs subvolume delete /var/swap >/dev/null || :
+    fi
+    record "failed: $*"
+    exit 1
+}
+
+# Its own subvolume: a swap file pins its extents, so the subvolume holding
+# it can never be snapshotted, and that should not land on /var itself. No
+# SELinux relabelling: systemd activates swap through swapon, which runs as
+# fsadm_t, a domain the policy leaves unconfined for files.
+if ! btrfs subvolume show /var/swap >/dev/null 2>&1; then
+    btrfs subvolume create /var/swap || fail "btrfs subvolume create /var/swap"
+    new_subvol=1
+fi
+btrfs filesystem mkswapfile --size "${size}" "${file}" ||
+    fail "btrfs filesystem mkswapfile --size ${size}"
+record "created ${size}"

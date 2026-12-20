@@ -92,6 +92,9 @@ chmod 0600 "/usr/lib/modules/${kernel}/initramfs.img"
 echo 'livesys_session=gnome' >/etc/sysconfig/livesys
 systemctl enable livesys.service livesys-late.service
 
+# No swap file on install media: the live session stays on zram.
+systemctl disable bluespin-swapfile-setup.service
+
 install -Dm0755 /dev/stdin /usr/lib/bluespin/livesys-session-extra <<'EOF'
 cat >/usr/share/glib-2.0/schemas/zz4-bluespin-live.gschema.override <<'SCHEMA'
 [org.gnome.shell]
