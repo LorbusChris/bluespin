@@ -153,15 +153,22 @@ esac
 # one pull -- the policy the image itself ships has no key material at
 # install time -- and the first thing the installed system does is switch
 # to enforcing it, so every update after this one is verified.
+#
+# The profile is detected by os-release ID and VARIANT_ID, and ID stays
+# fedora (identity.sh). Its Workstation base hides the account, date/time
+# and network pages, as on Silverblue: GNOME Initial Setup creates the
+# owner's account on first boot.
 mkdir -p /etc/anaconda/profile.d /usr/share/anaconda/post-scripts
 install -Dm0644 /dev/stdin /etc/anaconda/profile.d/bluespin.conf <<'EOF'
 # Anaconda configuration for bluespin
 
 [Profile]
 profile_id = bluespin
+base_profile = fedora-workstation
 
 [Profile Detection]
-os_id = bluespin
+os_id = fedora
+variant_id = bluespin
 
 [Network]
 default_on_boot = FIRST_WIRED_WITH_LINK

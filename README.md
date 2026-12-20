@@ -547,4 +547,5 @@ alias** for the branch it was cut from — so a machine installed from
 stable's media follows `latest` across the next Fedora branch on its
 own, without a rebase. The first thing the installed system does is
 switch to enforcing the signature policy, and it offers the bluespin
-MOK certificate for enrolment on the way out.
+MOK certificate for enrolment on the way out. The installer asks for no
+account: GNOME Initial Setup creates it on first boot.
