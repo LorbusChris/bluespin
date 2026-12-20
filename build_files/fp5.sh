@@ -153,6 +153,11 @@ install -Dm0644 /ctx/files/usr/share/glib-2.0/schemas/zz3-bluespin-fp5.gschema.o
 install -Dm0644 /ctx/files/usr/lib/tmpfiles.d/bluespin-fp5-homedir.conf \
     /usr/lib/tmpfiles.d/bluespin-fp5-homedir.conf
 
+# The same account would stop GDM from running GNOME Initial Setup; hidden
+# from AccountsService, first boot creates the owner's account instead.
+install -Dm0644 /ctx/files/usr/lib/tmpfiles.d/bluespin-fp5-initial-setup.conf \
+    /usr/lib/tmpfiles.d/bluespin-fp5-initial-setup.conf
+
 ############################################################################
 # Kernel LAST -- see the ordering note at the top. fp5_swap_kernel asserts
 # the initramfs contains the Qualcomm drivers and firmware.
