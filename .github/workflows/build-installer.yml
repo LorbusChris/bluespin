@@ -88,7 +88,12 @@ concurrency:
   # trigger -- which fires on every Build that finishes on main -- in one
   # group, so a Build landing mid-release could evict ISOs a release is
   # waiting on. Everything else still supersedes per ref.
-  group: build-installer-${{ inputs.release_tag || github.ref || github.run_id }}
+  #
+  # Except workflow_run: its github.ref is always the default branch, so a
+  # Build finishing on main cancelled a pull request's ISO mid-build (#184).
+  # Each such run gets a group of its own here; pr-installer supersedes per
+  # pull request and leg instead.
+  group: build-installer-${{ inputs.release_tag || (github.event_name == 'workflow_run' && format('run-{0}', github.run_id)) || github.ref || github.run_id }}
   cancel-in-progress: ${{ !inputs.release_tag }}
 
 jobs:
@@ -423,6 +428,11 @@ jobs:
     needs: plan-pr
     if: ${{ needs.plan-pr.outputs.legs != '[]' }}
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    # A newer build of the same pull request's leg supersedes this one;
+    # runs with no installer legs never get here, so they cannot cancel it
+    concurrency:
+      group: build-installer-pr-${{ needs.plan-pr.outputs.pr }}-${{ matrix.platform }}-${{ matrix.fedora_branch }}-${{ matrix.arch }}
+      cancel-in-progress: true
     permissions:
       contents: read
       actions: read
