@@ -64,7 +64,12 @@ concurrency:
   # trigger -- which fires on every Build that finishes on main -- in one
   # group, so a Build landing mid-release evicted the release's own
   # ~10 GiB fp5 build. Everything else still supersedes per ref.
-  group: build-disk-${{ inputs.release_tag || github.ref || github.run_id }}
+  #
+  # Except workflow_run: its github.ref is always the default branch, so a
+  # Build finishing on main cancelled a pull request's disk build (as in
+  # build-installer.yml, #186). Each such run gets a group of its own here;
+  # pr-disk supersedes per pull request and branch instead.
+  group: build-disk-${{ inputs.release_tag || (github.event_name == 'workflow_run' && format('run-{0}', github.run_id)) || github.ref || github.run_id }}
   cancel-in-progress: ${{ !inputs.release_tag }}
 
 jobs:
@@ -225,6 +230,11 @@ jobs:
   pr-disk:
     needs: plan-pr
     if: ${{ needs.plan-pr.outputs.legs != '[]' }}
+    # A newer build of the same pull request's branch supersedes this one;
+    # runs with no disk legs never get here, so they cannot cancel it
+    concurrency:
+      group: build-disk-pr-${{ needs.plan-pr.outputs.pr }}-${{ matrix.fedora_branch }}
+      cancel-in-progress: true
     # 24.04, NOT 26.04 -- see the note on the disk job above
     runs-on: ubuntu-26.04-arm
     permissions:
