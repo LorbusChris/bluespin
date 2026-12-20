@@ -93,7 +93,7 @@ nothing and files a user's later install for free.
 | Internet | Internet | `Network` | Firefox, Thunderbird, Fractal, Dino, Signal, Dialect, Connections |
 | Multimedia | Sound & Video | `AudioVideo` | Amberol, Shortwave, Podcasts, Showtime, Snapshot, EarTag, Sound Recorder |
 | System | System Tools | `System` | Mission Center, Firmware, Logs, Disk Usage, firewall-config |
-| Games | Games | `Game` | empty until a user opts in (Steam, Cartridges and Bottles are in the catalogs); empty folders stay invisible |
+| Games | Games | `Game` | empty until a user opts in (Steam, Lutris and Bottles are in the catalogs); empty folders stay invisible |
 | Development | Programming | `Development`, `IDE` + named | dx: Ghidra, Arduino IDE, Podman Desktop, D-Spy, Code, virt-manager |
 
 ### 28. The Ptyxis palette
@@ -272,6 +272,23 @@ log; the files are the authority):
   `libratbag-ratbagd` on the host (the daemon it needs — flipping 58f's
   earlier "no"); Chatty is in dx as a flatpak, with `mmsd-tng` +
   `purple-mm-sms` in the dx base and the RPM variant parked for FP5.
+- Passes (`me.sanchezrodriguez.passes`) is preinstalled for boarding passes,
+  tickets and loyalty cards (PKPass/esPass); adaptive, so it serves the phone.
+
+### Watch list
+
+Candidates that stay out until the condition holds; bluespin preinstalls and
+lists only Flathub apps.
+
+| Candidate | Would replace or add | Condition |
+| --- | --- | --- |
+| GNOME Extensions Store (`org.tunaos.ExtensionsStore`, [tuna-os/gnome-extensions-store](https://github.com/tuna-os/gnome-extensions-store)) | Extension Manager | on Flathub; it also installs unreviewed extensions from git links, so weigh that when it gets there |
+| Letter (`io.github.stalvatero.Letter`, [stalvatero/letter](https://github.com/stalvatero/letter)) | a GNOME Online Accounts / EDS mail client next to Thunderbird | on Flathub, with aarch64 |
+| Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
+| Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |
+
+SparkleShare is not a candidate: abandoned upstream, on an end-of-life
+runtime. SyncThingy (extra) covers file sync.
 
 ## Applied as defect fixes, not decisions
 

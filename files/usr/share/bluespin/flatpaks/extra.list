@@ -16,9 +16,9 @@ com.github.hugolabe.Wike
 com.github.huluti.Curtail
 com.github.maoschanz.drawing
 com.github.neithern.g4music
-com.github.rajsolai.textsnatcher
 com.github.zocker_160.SyncThingy
 com.jeffser.Pigment
+com.odnoyko.valot
 com.pojtinger.felicitas.Sessions
 com.rafaelmardojai.Blanket
 com.usebottles.bottles
@@ -33,13 +33,14 @@ eu.fortysixandtwo.chessclock
 info.febvre.Komikku
 io.github.diegoivan.pdf_metadata_editor
 io.github.fabrialberio.pinapp
-io.github.lainsce.Khronos
 io.github.mrvladus.List
 io.github.seadve.Mousai
+io.github.TheWisker.Cavasik
 io.github.vikdevelop.SaveDesktop
 io.github.zaedus.spider
 io.gitlab.adhami3310.Converter
 io.gitlab.news_flash.NewsFlash
+net.lutris.Lutris
 org.fedoraproject.MediaWriter
 org.freedesktop.Piper
 org.gnome.gitlab.cheywood.Pulp
@@ -47,8 +48,6 @@ org.gnome.gitlab.somas.Apostrophe
 org.gnome.gitlab.YaLTeR.VideoTrimmer
 org.gnome.Solanum
 org.gnome.World.Citations
-org.nickvision.cavalier
 org.nickvision.tubeconverter
-page.kramo.Cartridges
 re.sonny.Eloquent
 re.sonny.Tangram
