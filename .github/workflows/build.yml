@@ -56,8 +56,9 @@
 # for everything after.
 #
 # The plan job turns event + labels into the leg lists; attaching a
-# label starts the widened run immediately (pull_request runs on
-# labeled too), removing one shapes the next run.
+# label starts the widened run (pull_request runs on labeled too; a
+# burst of labels plans once, after 30 s), removing one shapes the next
+# run.
 #
 # The branch is the image tag -- bluespin:44, bluespin-dx:rawhide -- and the
 # default branch (DEFAULT_FEDORA_BRANCH in bluespin.env) also carries
@@ -118,6 +119,8 @@ jobs:
     permissions:
       # To list this SHA's other runs and their jobs on labeled events
       actions: read
+      # To read the PR's current labels on labeled events
+      pull-requests: read
     outputs:
       bluespin: ${{ steps.plan.outputs.bluespin }}
       dx: ${{ steps.plan.outputs.dx }}
@@ -157,6 +160,25 @@ jobs:
           }
 
           if [[ "${EVENT}" == "pull_request" ]]; then
+            if [[ "${ACTION}" == "labeled" ]]; then
+              # Labels come in bursts (`gh pr create --label a --label
+              # b`, the sidebar's multi-select), one run each, and no
+              # sibling has legs yet for the coverage check below to
+              # see. Let the burst land; then the newest still-active
+              # run plans the PR's current labels and older ones step
+              # aside.
+              sleep 30
+              newer="$(gh api "repos/${REPO}/actions/runs?head_sha=${HEAD_SHA}&event=pull_request&per_page=20" \
+                -q "[.workflow_runs[]
+                     | select(.name == \"${WORKFLOW_NAME}\" and .id > ${RUN_ID} and .status != \"completed\")
+                     | .id] | first // empty")"
+              if [[ -n "${newer}" ]]; then
+                echo "run ${newer} plans these labels -- nothing to build here"
+                LABELS='[]'
+              else
+                LABELS="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" -q '[.labels[].name]')"
+              fi
+            fi
             has() { jq -e --arg l "$1" 'index($l)' <<< "${LABELS}" > /dev/null; }
             declare -A want=()
             for l in ci ci-rawhide ci-arm ci-arm-rawhide ci-dx ci-dx-rawhide \
