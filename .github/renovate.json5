@@ -42,9 +42,12 @@
       versioningTemplate: 'loose',
     },
     {
-      // The Starship release the image installs. Renovate bumps the version;
-      // the build then fails on the pinned hashes until a human updates them,
-      // which is deliberate -- see the note in build_files/starship.sh.
+      // The Starship release the image installs. Renovate bumps the version
+      // only: upstream's per-asset .sha256 files hold the bare hash, and
+      // github-release-attachments then hashes the .sha256 file itself
+      // (39f3b83f... instead of 8bff47a7... for v1.28.1; tested with
+      // Renovate 45.43.9). Its PR (packageRules) builds both arches, so the
+      // stale hashes fail there with the new ones printed, not on main.
       customType: 'regex',
       managerFilePatterns: [
         '/^build_files/starship\\.sh$/',
@@ -56,16 +59,19 @@
       depNameTemplate: 'starship/starship',
     },
     {
-      // Same deal for the cosign release RPM the dx image installs.
+      // The cosign release RPM the dx image installs: version and hash move
+      // together. github-release-attachments finds the RPM through the old
+      // hash in cosign_checksums.txt and writes the new release's hash.
       customType: 'regex',
       managerFilePatterns: [
         '/^build_files/dx\\.sh$/',
       ],
       matchStrings: [
-        'COSIGN_VERSION=(?<currentValue>v[0-9][0-9.]*)',
+        'COSIGN_VERSION=(?<currentValue>v[0-9][0-9.]*)\\nCOSIGN_RPM_SHA256=(?<currentDigest>[a-f0-9]{64})',
       ],
-      datasourceTemplate: 'github-releases',
+      datasourceTemplate: 'github-release-attachments',
       depNameTemplate: 'sigstore/cosign',
+      autoReplaceStringTemplate: 'COSIGN_VERSION={{{newValue}}}\nCOSIGN_RPM_SHA256={{{newDigest}}}',
     },
     {
       // Container images named in bluespin.env and the CLI wrapper. The
@@ -135,6 +141,30 @@
         'github-runners',
       ],
       enabled: false,
+    },
+    {
+      // Unlabeled pull requests build nothing, so a pin that breaks the
+      // build used to pass its PR and fail main. These two get a PR of their
+      // own, labeled to build what they touch.
+      description: 'Starship: own PR, built on both arches (hashes by hand)',
+      matchPackageNames: [
+        'starship/starship',
+      ],
+      groupName: 'starship',
+      addLabels: [
+        'ci',
+        'ci-arm',
+      ],
+    },
+    {
+      description: 'cosign: own PR, built with dx',
+      matchPackageNames: [
+        'sigstore/cosign',
+      ],
+      groupName: 'cosign',
+      addLabels: [
+        'ci-dx',
+      ],
     },
     {
       // The per-branch bases: the tag IS the Fedora branch, fixed by the

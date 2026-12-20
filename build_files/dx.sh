@@ -202,9 +202,9 @@ dnf -y copr disable lorbus/NetworkManager
 # cosign, to verify the very images and attestations this machine runs and
 # lets its owner build. Fedora does not package it; sigstore publishes RPMs
 # with every release, pinned here the way starship.sh pins its binary:
-# exact version, exact checksum. Renovate bumps the version (manager in
-# renovate.json5) and the checksum mismatch that follows is the loud
-# reminder to update the hash from the release's cosign_checksums.txt.
+# exact version, exact checksum. Renovate bumps both together (manager in
+# renovate.json5, hash read from the release's cosign_checksums.txt), on a
+# PR of its own that builds dx.
 # renovate: datasource=github-releases depName=sigstore/cosign
 COSIGN_VERSION=v3.1.7
 COSIGN_RPM_SHA256=8165d643c96301b28e9afc93ef1d4f5c700dfae2ff82b397c913c9ce64a5f801

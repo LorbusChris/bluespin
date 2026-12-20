@@ -7,12 +7,11 @@
 # (build_files/base/05-override-install.sh); pinning the version means a build
 # is reproducible, and the hashes mean the bytes are the ones we reviewed.
 #
-# UPDATING: Renovate tracks the version through the github-releases datasource
-# (see the custom manager in .github/renovate.json5) and opens a PR that bumps
-# STARSHIP_VERSION alone. Renovate cannot hash a release asset, so that PR
-# fails this build on purpose -- with both new hashes printed, ready to paste
-# in. That failure is the point: a version arriving without someone looking at
-# what it hashes to is exactly what the pin exists to prevent.
+# UPDATING: Renovate opens a starship-only PR that bumps STARSHIP_VERSION
+# alone (see the custom manager in .github/renovate.json5: upstream's .sha256
+# files carry no filename, so Renovate cannot carry these hashes). The PR is
+# labeled to build both arches, so it fails here with both new hashes
+# printed; check them against upstream's .sha256 files and paste them in.
 set -xeuo pipefail
 
 # renovate: datasource=github-releases depName=starship/starship
