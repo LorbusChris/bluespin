@@ -60,6 +60,13 @@ install_flathub_and_preinstall() {
     install -d /etc/flatpak/remotes.d
     curl -fsSL --retry 3 -o /etc/flatpak/remotes.d/flathub.flatpakrepo \
         https://flathub.org/repo/flathub.flatpakrepo
+    # FlatPark and hyprlab's Hylki and Mote repos, vendored with their keys;
+    # each points at a filter: the vendor repos expose only their stable app,
+    # and FlatPark does not offer hyprlab's (docs/desktop-defaults.md, G).
+    install -Dm0644 -t /etc/flatpak/remotes.d/ \
+        /ctx/files/etc/flatpak/remotes.d/{flatpark,hylki,mote}.flatpakrepo
+    install -Dm0644 -t /usr/share/bluespin/flatpak/ \
+        /ctx/files/usr/share/bluespin/flatpak/{flatpark,hylki,mote}.filter
     install -Dm0644 -t /usr/share/flatpak/preinstall.d/ "$@"
     install -Dm0644 /ctx/files/usr/lib/systemd/system/bluespin-flatpak-preinstall.service \
         /usr/lib/systemd/system/bluespin-flatpak-preinstall.service

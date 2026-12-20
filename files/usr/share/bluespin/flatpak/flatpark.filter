@@ -1,0 +1,4 @@
+# hyprlab's apps come from hyprlab's own remotes (hylki, mote), which ship
+# the complete packages; FlatPark's repackaged Hylki drops its spell-check
+# dictionaries, and two remotes offering one app leave the preinstall to chance.
+deny app/co.hyprlab.*

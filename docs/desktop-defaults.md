@@ -87,10 +87,10 @@ nothing and files a user's later install for free.
 
 | Folder | Label | Populated by | From our set today |
 | --- | --- | --- | --- |
-| Utilities | Utilities | `X-GNOME-Utilities` + named | Flatseal, Warehouse, Extension Manager, Ignition, Refine, Smile, Disk Utility |
+| Utilities | Utilities | `X-GNOME-Utilities` + named | Flatseal, Warehouse, Extension Manager, Extensions Store, Ignition, Refine, Smile, Disk Utility |
 | Graphics | Graphics | `Graphics` | GIMP, Inkscape, Pinta, Loupe, Gradia |
 | Office | Office | `Office` | LibreOffice, Calendar, Contacts, Planify, Papers |
-| Internet | Internet | `Network` | Firefox, Thunderbird, Fractal, Dino, Signal, Dialect, Connections |
+| Internet | Internet | `Network` | Firefox, Thunderbird, Hylki, Fractal, Dino, Signal, Dialect, Mote |
 | Multimedia | Sound & Video | `AudioVideo` | Amberol, Shortwave, Podcasts, Showtime, Snapshot, EarTag, Sound Recorder |
 | System | System Tools | `System` | Mission Center, Firmware, Logs, Disk Usage, firewall-config |
 | Games | Games | `Game` | empty until a user opts in (Steam, Lutris and Bottles are in the catalogs); empty folders stay invisible |
@@ -272,17 +272,26 @@ log; the files are the authority):
   `libratbag-ratbagd` on the host (the daemon it needs — flipping 58f's
   earlier "no"); Chatty is in dx as a flatpak, with `mmsd-tng` +
   `purple-mm-sms` in the dx base and the RPM variant parked for FP5.
+- Remotes beyond Flathub, configured system-wide and vendored with their
+  keys under `files/etc/flatpak/remotes.d/`, each with a filter in
+  `/usr/share/bluespin/flatpak/`:
+  - [FlatPark](https://flatpark.org), a community remote of mostly vendor
+    binaries; the GNOME Extensions Store comes from it. It is filtered so it
+    does not offer hyprlab's apps.
+  - hyprlab's own repos for **Hylki** (mail, preinstalled next to
+    Thunderbird; it has an opt-in MCP server for AI agents) and **Mote**
+    (RDP and VNC, preinstalled in place of GNOME Connections). Each is
+    filtered to its one stable app: the Hylki repo also serves Vireo, the
+    old Veem and beta channels.
 - Passes (`me.sanchezrodriguez.passes`) is preinstalled for boarding passes,
   tickets and loyalty cards (PKPass/esPass); adaptive, so it serves the phone.
 
 ### Watch list
 
-Candidates that stay out until the condition holds; bluespin preinstalls and
-lists only Flathub apps.
+Candidates that stay out until the condition holds.
 
 | Candidate | Would replace or add | Condition |
 | --- | --- | --- |
-| GNOME Extensions Store (`org.tunaos.ExtensionsStore`, [tuna-os/gnome-extensions-store](https://github.com/tuna-os/gnome-extensions-store)) | Extension Manager | on Flathub; it also installs unreviewed extensions from git links, so weigh that when it gets there |
 | Letter (`io.github.stalvatero.Letter`, [stalvatero/letter](https://github.com/stalvatero/letter)) | a GNOME Online Accounts / EDS mail client next to Thunderbird | on Flathub, with aarch64 |
 | Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
 | Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |

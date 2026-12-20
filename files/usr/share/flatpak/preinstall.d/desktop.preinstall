@@ -16,6 +16,12 @@ IsRuntime=false
 [Flatpak Preinstall be.alexandervanhee.gradia]
 Branch=stable
 IsRuntime=false
+[Flatpak Preinstall co.hyprlab.Hylki]
+Branch=stable
+IsRuntime=false
+[Flatpak Preinstall co.hyprlab.Mote]
+Branch=stable
+IsRuntime=false
 [Flatpak Preinstall com.belmoussaoui.Authenticator]
 Branch=stable
 IsRuntime=false
@@ -106,9 +112,6 @@ IsRuntime=false
 [Flatpak Preinstall org.gnome.clocks]
 Branch=stable
 IsRuntime=false
-[Flatpak Preinstall org.gnome.Connections]
-Branch=stable
-IsRuntime=false
 [Flatpak Preinstall org.gnome.Contacts]
 Branch=stable
 IsRuntime=false
@@ -185,6 +188,9 @@ IsRuntime=false
 Branch=stable
 IsRuntime=false
 [Flatpak Preinstall org.signal.Signal]
+Branch=stable
+IsRuntime=false
+[Flatpak Preinstall org.tunaos.ExtensionsStore]
 Branch=stable
 IsRuntime=false
 [Flatpak Preinstall page.tesk.Refine]

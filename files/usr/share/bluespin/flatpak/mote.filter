@@ -1,0 +1,3 @@
+# Only the stable Mote, not its beta channel.
+deny *
+allow app/co.hyprlab.Mote/*/stable
