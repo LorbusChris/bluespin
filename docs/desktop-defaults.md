@@ -272,6 +272,22 @@ log; the files are the authority):
   `libratbag-ratbagd` on the host (the daemon it needs — flipping 58f's
   earlier "no"); Chatty is in dx as a flatpak, with `mmsd-tng` +
   `purple-mm-sms` in the dx base and the RPM variant parked for FP5.
+- Passes (`me.sanchezrodriguez.passes`) is preinstalled for boarding passes,
+  tickets and loyalty cards (PKPass/esPass); adaptive, so it serves the phone.
+
+### Watch list
+
+Candidates that stay out until the condition holds; bluespin preinstalls and
+lists only Flathub apps.
+
+| Candidate | Would replace or add | Condition |
+| --- | --- | --- |
+| GNOME Extensions Store (`org.tunaos.ExtensionsStore`, [tuna-os/gnome-extensions-store](https://github.com/tuna-os/gnome-extensions-store)) | Extension Manager | on Flathub; it also installs unreviewed extensions from git links, so weigh that when it gets there |
+| Letter (`io.github.stalvatero.Letter`, [stalvatero/letter](https://github.com/stalvatero/letter)) | a GNOME Online Accounts / EDS mail client next to Thunderbird | on Flathub, with aarch64 |
+| Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
+
+SparkleShare is not a candidate: abandoned upstream, on an end-of-life
+runtime. SyncThingy (extra) covers file sync.
 
 ## Applied as defect fixes, not decisions
 

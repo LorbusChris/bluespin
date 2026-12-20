@@ -85,6 +85,9 @@ IsRuntime=false
 [Flatpak Preinstall it.mijorus.smile]
 Branch=stable
 IsRuntime=false
+[Flatpak Preinstall me.sanchezrodriguez.passes]
+Branch=stable
+IsRuntime=false
 [Flatpak Preinstall org.gimp.GIMP]
 Branch=stable
 IsRuntime=false
