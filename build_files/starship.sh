@@ -17,8 +17,8 @@ set -xeuo pipefail
 
 # renovate: datasource=github-releases depName=starship/starship
 STARSHIP_VERSION=v1.28.1
-STARSHIP_SHA256_x86_64=3b94758850901717eb36aa1b53f8492c1322506ec6d41273bc6151e79ed8e4a1
-STARSHIP_SHA256_aarch64=341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d
+STARSHIP_SHA256_x86_64=8bff47a7f67f38cd540eb2de91e7a9664b23653de6721484e248e86aa948a0b0
+STARSHIP_SHA256_aarch64=d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4
 
 install_starship() {
     local arch target want got tmp
