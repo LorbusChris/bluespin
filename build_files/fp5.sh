@@ -79,18 +79,21 @@ dnf -y remove gnome-classic-session gnome-tour
 ############################################################################
 # The mobile shell: gnome-shell, mutter and gnome-settings-daemon rebuilt
 # with the adaptive patch series at the same paths -- not a second shell and
-# not a separate session. The COPR builds require each other at =version, so
-# move all three in ONE transaction: distro-sync rather than
-# remove-then-install because `dnf remove gnome-shell` on Silverblue takes
-# gdm, gnome-session and every gnome-shell-extension-* with it, and a single
-# transaction cannot leave a half-desktop behind if it fails.
+# not a separate session. The COPR's gnome-shell requires its mutter and
+# gnome-settings-daemon at =version, so naming the shell alone moves all
+# three in ONE transaction. Naming all three let dnf take a newer mutter or
+# gnome-settings-daemon the COPR had published before the matching shell
+# and skip the shell. distro-sync rather than remove-then-install because
+# `dnf remove gnome-shell` on Silverblue takes gdm, gnome-session and every
+# gnome-shell-extension-* with it, and a single transaction cannot leave a
+# half-desktop behind if it fails.
 #
 # --enablerepo, NOT --repo: the mobile shell may need newer libraries than
 # the COPR itself carries, and --repo= hides every other repo from the
 # resolver, turning that dependency into "nothing provides" and silently
 # skipping gnome-shell as broken. With the Fedora repos visible the
-# dependency resolves, and the three named packages still land on the mobile
-# builds because those out-version Fedora's.
+# dependency resolves, and the shell still lands on the mobile build because
+# it out-versions Fedora's.
 #
 # allow_vendor_change: replacing Fedora's shell with the COPR build IS a
 # vendor change, which newer dnf5 blocks by default -- the same silent
@@ -100,11 +103,13 @@ dnf -y remove gnome-classic-session gnome-tour
 ############################################################################
 dnf -y distro-sync --enablerepo="${GNOME_MOBILE_REPO}" --allowerasing \
     --setopt=allow_vendor_change=true \
-    gnome-shell mutter gnome-settings-daemon
+    gnome-shell
 
-# Prove we got the mobile build and not Fedora's. Without this a repo that
+# Prove we got the mobile builds and not Fedora's. Without this a repo that
 # went missing would silently ship stock GNOME under a mobile image name.
-dnf repoquery --installed --qf '%{from_repo}\n' gnome-shell | grep -q gnome-mobile
+for pkg in gnome-shell mutter gnome-settings-daemon; do
+    dnf repoquery --installed --qf '%{from_repo}\n' "${pkg}" | grep -q gnome-mobile
+done
 
 # Leave no COPR live in the shipped image: an enabled repo lets a later
 # `rpm-ostree install` resolve gnome-shell back to Fedora's build.
