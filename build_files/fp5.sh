@@ -122,6 +122,20 @@ dnf -y install \
     purple-mm-sms \
     tecla
 
+# ModemManager from our own COPR: Fedora's 1.24.2 plus upstream's netlink
+# use-after-free fix (MR !1509, issue #1110). Without it ModemManager
+# segfaults in netlink_messages_cb whenever the QMAP data connection is
+# re-established -- mobile data off and on again -- which looks like the
+# modem crashing. Drop this once Fedora ships the fix; the check below fails
+# the build when Fedora's version sorts higher. allow_vendor_change: Fedora
+# to COPR is a vendor change, and without it dnf5 says "Nothing to do".
+mm_copr=copr:copr.fedorainfracloud.org:lorbus:modemmanager
+dnf -y copr enable lorbus/modemmanager
+dnf -y upgrade --from-repo="${mm_copr}" --setopt=allow_vendor_change=true \
+    'ModemManager*'
+dnf -y copr disable lorbus/modemmanager
+[[ "$(dnf -q repoquery --installed --qf '%{from_repo}' ModemManager)" == "${mm_copr}" ]]
+
 # Mobile defaults the desktop table cannot express -- the screen-keyboard
 # key above all: without it there is no on-screen keyboard and a device
 # with no physical keyboard has no text input at all, including at the
