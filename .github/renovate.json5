@@ -125,6 +125,18 @@
   ],
   packageRules: [
     {
+      // osbuild cannot mount its storage on 26.04 runners; the disk jobs
+      // stay on 24.04 (see build-disk.yml). 71c9e71 bumped them anyway.
+      description: 'Disk-image jobs stay on their runner',
+      matchFileNames: [
+        '.github/workflows/build-disk.yml',
+      ],
+      matchDatasources: [
+        'github-runners',
+      ],
+      enabled: false,
+    },
+    {
       // The per-branch bases: the tag IS the Fedora branch, fixed by the
       // variable it lives in -- FEDORA_44_BASE_IMAGE stays :44 forever.
       // Without this, Renovate "upgrades" the 44 tag to 45 and mangles the
