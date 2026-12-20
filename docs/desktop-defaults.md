@@ -93,7 +93,7 @@ nothing and files a user's later install for free.
 | Internet | Internet | `Network` | Firefox, Thunderbird, Fractal, Dino, Signal, Dialect, Connections |
 | Multimedia | Sound & Video | `AudioVideo` | Amberol, Shortwave, Podcasts, Showtime, Snapshot, EarTag, Sound Recorder |
 | System | System Tools | `System` | Mission Center, Firmware, Logs, Disk Usage, firewall-config |
-| Games | Games | `Game` | empty until a user opts in (Steam, Cartridges and Bottles are in the catalogs); empty folders stay invisible |
+| Games | Games | `Game` | empty until a user opts in (Steam, Lutris and Bottles are in the catalogs); empty folders stay invisible |
 | Development | Programming | `Development`, `IDE` + named | dx: Ghidra, Arduino IDE, Podman Desktop, D-Spy, Code, virt-manager |
 
 ### 28. The Ptyxis palette
