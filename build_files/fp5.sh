@@ -56,6 +56,15 @@ fp5_install_device_packages
 # dracut_rescue_image="no"; this removes the generator too.
 dnf -y remove dracut-config-rescue
 
+# Tell the bootloader each boot worked. ABL gives an A/B slot seven tries,
+# then marks it unbootable and only fastboot is left; nothing here ever
+# marked a boot successful, so every boot spent a try (a pocketblue build on
+# this phone ended exactly there). Fedora's qbootctl.service runs
+# `qbootctl -m` at boot-complete.target; pocketblue enables it on its other
+# Qualcomm devices.
+dnf -y install qbootctl
+systemctl enable qbootctl.service
+
 # Space: this ships to a phone. English langpacks only (the full locale
 # archive alone is ~230 MB), and no NVIDIA GSP blobs on a device with an
 # Adreno GPU -- the same two trims pocketblue applies on this base.

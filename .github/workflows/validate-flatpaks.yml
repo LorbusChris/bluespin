@@ -16,12 +16,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Set up Flathub
+      - name: Set up Flathub and the image's other remotes
         shell: bash
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # The remotes the image ships, as it ships them: their filters at
+          # the paths the .flatpakrepo files name, so a filtered-out app
+          # fails to resolve here as it would on the device.
+          sudo install -Dm0644 -t /usr/share/bluespin/flatpak/ files/usr/share/bluespin/flatpak/*.filter
+          for repo in files/etc/flatpak/remotes.d/*.flatpakrepo; do
+            flatpak remote-add --user --if-not-exists "$(basename "${repo}" .flatpakrepo)" "${repo}"
+          done
+          flatpak remotes --user --columns=name,url,filter
 
       - name: Validate flatpak preinstall files
         shell: bash
@@ -39,6 +47,9 @@ jobs:
               # secondary arch is a ::warning:: -- those entries are skipped on
               # the device rather than being errors, and hard-failing on them
               # would block the shared lists for every variant.
+              # Preinstall takes an app from whichever configured remote
+              # serves it; Flathub first, then the image's own remotes.
+              remotes="flathub $(for r in files/etc/flatpak/remotes.d/*.flatpakrepo; do basename "${r}" .flatpakrepo; done)"
               arches=$(sed -n 's/^# bluespin-arches: //p' "$flatpaks_file" | head -1)
               arches=${arches:-x86_64}
               primary=${arches%% *}
@@ -55,7 +66,13 @@ jobs:
                   exit 1
                 fi
                 for arch in ${arches}; do
-                  if ! info=$(flatpak remote-info --user --arch="${arch}" flathub "${app_id}" 2>&1); then
+                  info="" ok=""
+                  for remote in ${remotes}; do
+                    if info=$(flatpak remote-info --user --arch="${arch}" "${remote}" "${app_id}" 2>&1); then
+                      ok=1 && echo "${app_id} (${arch}) from ${remote}" && break
+                    fi
+                  done
+                  if [ -z "${ok}" ]; then
                     # Print flatpak's own output either way: a network error
                     # and a genuinely missing build exit the same, and only
                     # the message tells them apart.
@@ -64,7 +81,7 @@ jobs:
                       echo "✗ $app_id failed to resolve for ${arch}"
                       exit 1
                     fi
-                    echo "::warning::${app_id} is unavailable for ${arch} on Flathub and will be skipped on that architecture"
+                    echo "::warning::${app_id} is unavailable for ${arch} on any remote and will be skipped on that architecture"
                     continue
                   fi
                   echo "${info}"

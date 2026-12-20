@@ -1,0 +1,9 @@
+[Flatpak Repo]
+Title=Hylki
+Url=https://hylki.hyprlab.co/flatpak
+Homepage=https://hylki.hyprlab.co
+Comment=Private, GNOME-native email client
+Description=Official Flatpak repository for Hylki
+Icon=https://raw.githubusercontent.com/hyprlab/hylki/main/docs/logo.png
+GPGKey=mDMEakxT+RYJKwYBBAHaRw8BAQdA8QNZuJFRIcb9tB0b/TGRzB72LZNEjlxaoI6uxGYdLra0K1ZlZW0gRmxhdHBhayBSZXBvc2l0b3J5IDxoeXBybGFiQHByb3Rvbi5tZT6IkwQTFgoAOxYhBJGgrCPP2McgRBe4mY6fPcF8/7IhBQJqTFP5AhsDBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEI6fPcF8/7IhCQ0BAOpUhnlkuRCfbzHaTabseOU3h0CH5wUGhijz3otdEvkPAP9INQ4jdvvwpngGfg62OPPC51z0efeUw7OIkuVKmDDxAg==
+Filter=/usr/share/bluespin/flatpak/hylki.filter

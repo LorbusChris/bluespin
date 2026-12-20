@@ -1,0 +1,4 @@
+# Only the stable Hylki: this repo also serves Vireo, the old Veem and beta
+# channels.
+deny *
+allow app/co.hyprlab.Hylki/*/stable

@@ -190,7 +190,7 @@ name='Emoji picker (alternative)'
 name='X-GNOME-Utilities.directory'
 translate=true
 categories=['X-GNOME-Utilities']
-apps=['com.github.tchx84.Flatseal.desktop', 'io.github.flattool.Warehouse.desktop', 'com.mattjakeman.ExtensionManager.desktop', 'io.github.flattool.Ignition.desktop', 'page.tesk.Refine.desktop', 'it.mijorus.smile.desktop']
+apps=['com.github.tchx84.Flatseal.desktop', 'io.github.flattool.Warehouse.desktop', 'com.mattjakeman.ExtensionManager.desktop', 'org.tunaos.ExtensionsStore.desktop', 'io.github.flattool.Ignition.desktop', 'page.tesk.Refine.desktop', 'it.mijorus.smile.desktop']
 
 [org/gnome/desktop/app-folders/folders/Graphics]
 name='Graphics.directory'
