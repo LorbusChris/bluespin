@@ -61,43 +61,50 @@ remove-flatpaks SET="prompt":
             || echo "  ${app} was not installed, skipping"
     done < <(grep -vE '^[[:space:]]*(#|$)' "${file}")
 
-# Add a disk swap file behind zram (default 32G; btrfs /var; needs sudo)
-setup-swapfile SIZE="32G":
+# Create a swap file and switch from zram to zswap (btrfs /var; needs sudo)
+setup-swapfile SIZE="":
     #!/usr/bin/bash
     set -euo pipefail
-    # zram is sized for the common case; a machine that runs big IDE sessions,
-    # agents and builds at once wants real headroom behind it -- see
-    # docs/memory-pressure.md. The file gets its own btrfs subvolume: a swap
-    # file pins its extents, so the subvolume holding it can never be
-    # snapshotted, and that restriction should not land on /var itself. The
-    # swap unit is already in the image (var-swap-swapfile.swap, priority 10
-    # behind zram's 100); it only waits for the file to exist. No SELinux
-    # relabelling: systemd activates swap through swapon, which runs as
-    # fsadm_t, and the policy leaves that domain unconfined for files.
-    size={{ SIZE }}
-    file=/var/swap/swapfile
-    if [ -e "${file}" ]; then
-        echo "${file} exists already:"
+    # For a machine the first boot left on zram, or after remove-swapfile.
+    # No SIZE: the first-boot size, RAM up to 32G and a tenth of the
+    # filesystem. Switches without a reboot, never zram and zswap at once:
+    # the file first, then zram off, then zswap on. See docs/memory-pressure.md.
+    size="{{ SIZE }}"
+    if [ -e /var/swap/swapfile ]; then
+        echo "/var/swap/swapfile exists already:"
         swapon --show
         echo "run 'ujust remove-swapfile' first to change its size"
         exit 1
     fi
-    fstype=$(stat -f -c %T /var)
-    if [ "${fstype}" != "btrfs" ]; then
-        echo "/var is ${fstype}; this recipe only knows how to do btrfs"
-        exit 1
-    fi
-    echo "Creating a ${size} swap file at ${file}, in its own btrfs subvolume."
-    sudo btrfs subvolume create /var/swap
-    sudo btrfs filesystem mkswapfile --size "${size}" "${file}"
+    sudo /usr/libexec/bluespin-swapfile-setup --force ${size:+--size "${size}"}
     sudo systemctl start var-swap-swapfile.swap
+    echo "Turning zram off; its pages move to RAM or the file (slow if it is full)."
+    sudo systemctl stop dev-zram0.swap systemd-zram-setup@zram0.service
+    sudo systemctl restart bluespin-zswap.service
     swapon --show
+    echo "zswap: $(cat /sys/module/zswap/parameters/enabled), $(cat /sys/module/zswap/parameters/compressor)"
 
-# Remove the swap file setup-swapfile created
+# Remove the swap file and switch back to zram for good (needs sudo)
 remove-swapfile:
     #!/usr/bin/bash
     set -euo pipefail
-    sudo systemctl stop var-swap-swapfile.swap
-    sudo rm -f /var/swap/swapfile
-    sudo btrfs subvolume delete /var/swap
+    # The stamp keeps the first-boot service from creating the file again;
+    # setup-swapfile brings it back. See docs/memory-pressure.md.
+    file=/var/swap/swapfile
+    zswap=/sys/module/zswap/parameters/enabled
+    if [ -e "${file}" ]; then
+        echo N | sudo tee "${zswap}" >/dev/null
+        echo "Moving the swap file's pages back to RAM."
+        if ! sudo swapoff "${file}"; then
+            echo Y | sudo tee "${zswap}" >/dev/null
+            echo "Not enough free RAM for them; reboot and run this again first thing."
+            exit 1
+        fi
+        sudo systemctl stop var-swap-swapfile.swap
+        sudo rm -f "${file}"
+        sudo btrfs subvolume delete /var/swap
+    fi
+    echo "removed by ujust remove-swapfile" | sudo install -Dm0644 /dev/stdin /var/lib/bluespin/swapfile-setup
+    sudo systemctl start dev-zram0.swap
+    sudo systemctl restart bluespin-zswap.service
     swapon --show

@@ -1,15 +1,13 @@
 [Unit]
-# The disk swap file behind zram, created on request by `ujust setup-swapfile`
-# (docs/memory-pressure.md). Shipped enabled on every platform and inert
-# wherever the file does not exist: a failed condition skips the unit without
-# a failure, so the image carries no per-machine state for it.
-Description=Swap file behind zram (ujust setup-swapfile)
+# The swap file, with zswap in front of it and zram off (docs/memory-pressure.md).
+# Created on first boot where the disk suits it, or by `ujust setup-swapfile`.
+# Shipped enabled on every platform and inert wherever the file does not
+# exist: a failed condition skips the unit without a failure.
+Description=Swap file (zswap in front)
 ConditionPathExists=/var/swap/swapfile
 
 [Swap]
 What=/var/swap/swapfile
-# zram0 is 100: zram fills first, the disk takes only what it cannot hold
-Priority=10
 
 [Install]
 WantedBy=swap.target
