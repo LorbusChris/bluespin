@@ -16,7 +16,6 @@ VENDORED_EXTENSIONS=(
     caffeine@patapon.info                                    # Caffeine
     gradia-integration@alexandervanhee.github.io             # Gradia Capture
     mosaicwm@cleomenezesjr.github.io                         # Mosaic WM
-    nekotorch@nekocwd.gitlab.com                             # NekoTorch
     search-light@icedman.github.com                          # Search Light
     system-monitor@gnome-shell-extensions.gcampax.github.com # System Monitor
     weatherornot@somepaulo.github.io                         # Weather or Not
@@ -77,11 +76,6 @@ MOSAICWM_50_COMMIT=d6c7804de4a84aca428ca27df565eee68761e6ab
 # renovate: datasource=git-refs depName=https://github.com/CleoMenezesJr/MosaicWM branch=main
 MOSAICWM_51_COMMIT=e5934b5f72d2d6b8b0af5f5ed478c6f742975912
 
-# renovate: datasource=git-refs depName=https://gitlab.com/lorbus42/NekoTorch branch=master
-NEKOTORCH_COMMIT=9a76e88d7ded4c587a5ac88b47fe607e5803c77a
-# renovate: datasource=gitlab-tags depName=NekoCWD/NekoTorch registryUrl=https://gitlab.com
-NEKOTORCH_UPSTREAM_REF=V0.1
-
 # renovate: datasource=git-refs depName=https://github.com/LorbusChris/search-light branch=main
 SEARCH_LIGHT_COMMIT=846ca1d2970d4a5f71e90c8f4ac8f6ed430a9cd0
 # renovate: datasource=git-refs depName=https://github.com/icedman/search-light branch=main
@@ -94,7 +88,7 @@ WEATHER_OR_NOT_COMMIT=690946752621304ad1e0edd6a1eba26d8d2c9913
 # Renovate reads those lines; the build does not
 : "${APPINDICATOR_REF}" "${BAZAAR_INTEGRATION_UPSTREAM_COMMIT}" \
     "${GNOME_SHELL_EXTENSIONS_UPSTREAM_REF}" \
-    "${GRADIA_INTEGRATION_UPSTREAM_COMMIT}" "${NEKOTORCH_UPSTREAM_REF}" \
+    "${GRADIA_INTEGRATION_UPSTREAM_COMMIT}" \
     "${SEARCH_LIGHT_UPSTREAM_COMMIT}"
 
 # Fetch one pinned repository at an exact commit into dest, as the forge's
@@ -153,7 +147,6 @@ fetch_pinned() {
 #                         Gradia Capture, Network Displays
 #   bluespin, dx, surface Search Light, Weather or Not
 #   bluespin-dx           System Monitor, Mosaic WM
-#   bluespin-fp5          NekoTorch (the one device with a torch LED)
 #
 # The two desktop-only rows are what a phone cannot use: Search Light is a
 # centred overlay bound to a keyboard shortcut on a device with no
@@ -186,15 +179,12 @@ enabled_extensions_for_platform() {
             ;;
     esac
     case "${platform}" in
-        bluespin | bluespin-surface) ;;
+        bluespin | bluespin-surface | bluespin-fp5) ;;
         bluespin-dx)
             enabled+=(
                 system-monitor@gnome-shell-extensions.gcampax.github.com
                 mosaicwm@cleomenezesjr.github.io
             )
-            ;;
-        bluespin-fp5)
-            enabled+=(nekotorch@nekocwd.gitlab.com)
             ;;
         *)
             echo "no extension table for platform '${platform}'" >&2
@@ -280,8 +270,6 @@ install_vendored_extensions() {
         "${GNOME_SHELL_EXTENSIONS_COMMIT}" "${src}/gnome-shell-extensions"
     fetch_pinned https://github.com/LorbusChris/gradia-capture \
         "${GRADIA_INTEGRATION_COMMIT}" "${src}/gradia-integration"
-    fetch_pinned https://gitlab.com/lorbus42/NekoTorch \
-        "${NEKOTORCH_COMMIT}" "${src}/nekotorch"
     fetch_pinned https://github.com/LorbusChris/search-light \
         "${SEARCH_LIGHT_COMMIT}" "${src}/search-light"
     fetch_pinned https://gitlab.gnome.org/somepaulo/weather-or-not \
@@ -317,12 +305,6 @@ install_vendored_extensions() {
     # Weather or Not: the extension lives in a subdirectory named after its UUID
     cp -r "${src}/weather-or-not/weatherornot@somepaulo.github.io/." \
         "${EXT_DIR}/weatherornot@somepaulo.github.io/"
-
-    # NekoTorch: extension sources sit at the repository root
-    cp -r "${src}"/nekotorch/{extension.js,prefs.js,utils.js,logger.js,stylesheet.css,metadata.json,icons,schemas} \
-        "${EXT_DIR}/nekotorch@nekocwd.gitlab.com/"
-    # udev rule granting the seat access to the torch LEDs
-    install -Dm0644 "${src}/nekotorch/99-flash.rules" /usr/lib/udev/rules.d/99-flash.rules
 
     # Mosaic WM: plain JavaScript, the extension directory as-is. One pin per
     # shell above; the build fetches the one for the shell it ships, and a
