@@ -309,6 +309,8 @@ Candidates that stay out until the condition holds.
 | Letters, Tables, Decks (`org.tunaos.letters`, `.tables`, `.decks`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite)) | a GTK4 office suite next to LibreOffice | out of pre-alpha (on FlatPark already, x86_64 only) |
 | Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
 | Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |
+| Pinch Bowl (`dev.kakwit.PinchBowl`, [KAKwit/PinchBowl](https://github.com/KAKwit/PinchBowl)) | a recipe manager in the extra catalog | on Flathub, for x86_64 and aarch64 (an x86_64 bundle on GitHub releases only so far) |
+| GNOME Lex (`org.gnomelex.Gesetze`, [JKL213/gnome-lex](https://github.com/JKL213/gnome-lex)) | an offline reader for German federal law in the extra catalog | on Flathub, which is announced (`.Devel` bundles on GitHub releases only so far) |
 
 SparkleShare is not a candidate: abandoned upstream, on an end-of-life
 runtime. SyncThingy (extra) covers file sync.
