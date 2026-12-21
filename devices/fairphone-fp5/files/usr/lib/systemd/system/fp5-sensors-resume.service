@@ -1,0 +1,13 @@
+[Unit]
+# hexagonrpcd-adsp-sensorspd.service conflicts with suspend.target, so every
+# suspend stops it and nothing starts it again: no sensors, no rotation,
+# until the next boot.
+Description=Restart the ADSP sensor daemon after resume
+After=suspend.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --no-block start hexagonrpcd-adsp-sensorspd.service
+
+[Install]
+WantedBy=suspend.target
