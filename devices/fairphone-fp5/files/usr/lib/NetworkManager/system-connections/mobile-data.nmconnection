@@ -1,0 +1,21 @@
+# Mobile data on the carrier's default APN. The APN is left empty so the
+# modem uses the default profile of the carrier configuration it selected
+# for the SIM, instead of NetworkManager's first match in
+# mobile-broadband-provider-info. No roaming until enabled in Settings.
+[connection]
+id=Mobile data
+uuid=46887fbf-f6c7-484a-9873-e95b5a3a64c9
+type=gsm
+
+[gsm]
+apn=
+home-only=true
+
+[ipv4]
+# CLAT (464XLAT) on IPv6-only APNs, where the network announces PREF64
+clat=1
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=auto

@@ -26,6 +26,9 @@ fp5_install_device_files() {
         /usr/libexec/set-modem-sim-slot \
         /usr/libexec/grow-rootfs
 
+    # NetworkManager skips keyfiles that are group- or world-readable.
+    chmod 0600 /usr/lib/NetworkManager/system-connections/mobile-data.nmconnection
+
     # Assert the linchpin landed. Without this file the kernel's %posttrans in
     # phase 3 builds an initramfs with no Qualcomm drivers and the device does
     # not get past u-boot.
