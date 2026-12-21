@@ -46,9 +46,17 @@ fp5_install_device_packages() {
         alsa-ucm-utils \
         bluez \
         libcamera \
-        libcamera-ipa \
-        hexagonrpc \
-        libssc
+        libcamera-ipa
+
+    # Ours from @mobility/common: hexagonrpc carries the suspend fix.
+    # pocketblue:common has older builds at a higher repo priority.
+    local mobility_common='copr:copr.fedorainfracloud.org:group_mobility:common'
+    dnf -y install --enable-repo="${mobility_common}" \
+        --setopt=copr:copr.fedorainfracloud.org:pocketblue:common.excludepkgs=hexagonrpc,libssc \
+        hexagonrpc libssc
+    for pkg in hexagonrpc libssc; do
+        [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' "${pkg}")" == "${mobility_common}" ]]
+    done
 
     # alsa-ucm-conf-qcom-sc7280 used to ship a copy of the whole ucm2 tree,
     # which conflicts with alsa-ucm on every file the two have in common. Newer
