@@ -325,7 +325,6 @@ support for the next GNOME — the moment a fork can be rebased or retired:
 | Gradia Capture | [LorbusChris/gradia-capture](https://github.com/LorbusChris/gradia-capture) | [AlexanderVanhee/gradia-capture](https://github.com/AlexanderVanhee/gradia-capture) | not packaged by Fedora |
 | Search Light | [LorbusChris/search-light](https://github.com/LorbusChris/search-light) | [icedman/search-light](https://github.com/icedman/search-light) | fork declaring the current shell |
 | Weather or Not | [gitlab.gnome.org/lorbus](https://gitlab.gnome.org/lorbus/gnome-shell-extension-weather-or-not) | [somepaulo/weather-or-not](https://gitlab.gnome.org/somepaulo/weather-or-not) | dropped from Fedora after F43 |
-| NekoTorch | [gitlab.com/lorbus42](https://gitlab.com/lorbus42/NekoTorch) | [NekoCWD/NekoTorch](https://gitlab.com/NekoCWD/NekoTorch) | only packaged in a COPR targeting shell 48 |
 | Mosaic WM | [CleoMenezesJr/MosaicWM](https://github.com/CleoMenezesJr/MosaicWM), pinned twice (`main` for GNOME 50, `gnome-51` for 51) | *is* upstream | not packaged anywhere |
 | System Monitor | [gitlab.gnome.org/lorbus](https://gitlab.gnome.org/lorbus/gnome-shell-extensions) | [GNOME/gnome-shell-extensions](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | Fedora's build only opens GNOME System Monitor; the fork prefers Mission Center and adds CPU, GPU and disk temperature readouts |
 
@@ -346,7 +345,6 @@ in [extensions.sh](build_files/extensions.sh), rendered into
 | every platform | AppIndicator, Bazaar Companion, Caffeine, Gradia Capture, Network Displays |
 | `bluespin`, `bluespin-dx`, `bluespin-surface` | Search Light, Weather or Not (both need a keyboard or a landscape bar the phone lacks) |
 | `bluespin-dx` | System Monitor, Mosaic WM |
-| `bluespin-fp5` | NekoTorch (the one device with a torch LED) |
 
 Screen Rotate ships installed on every platform but is enabled nowhere for
 now: Fedora's RPM does not yet declare GNOME 51, and an enabled extension
