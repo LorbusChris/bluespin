@@ -274,7 +274,9 @@ log; the files are the authority):
   OS-level set stays untouched. uupd updates both scopes. The old
   full-desktop catalog was absorbed into these two.
 - Notable singles: Fractal is the preinstalled Matrix client (Element is in
-  dx); Dino is preinstalled for XMPP; Planify covers the notes slot;
+  dx; Mandelbrot is to replace it, see the watch list); Kooha in extra
+  records the screen with microphone and desktop audio, beyond GNOME's
+  built-in recorder; Dino is preinstalled for XMPP; Planify covers the notes slot;
   Iotas and Buffer were dropped outright; Piper ships in extra **with**
   `libratbag-ratbagd` on the host (the daemon it needs — flipping 58f's
   earlier "no"); Chatty is in dx as a flatpak, with `mmsd-tng` +
@@ -299,7 +301,11 @@ Candidates that stay out until the condition holds.
 
 | Candidate | Would replace or add | Condition |
 | --- | --- | --- |
-| Mandelbrot (`org.tunaos.mandelbrot`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite/tree/main/mandelbrot)) | Fractal: a fork of it with native MatrixRTC voice and video calls | released on FlatPark or Flathub (source builds only so far), with calls out of experimental |
+| Mandelbrot (`org.tunaos.mandelbrot`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite/tree/main/mandelbrot)) | **replaces Fractal** in the system set: a fork of it with native MatrixRTC voice and video calls | released on FlatPark or Flathub (source builds only so far) |
+| Blueshell (`org.tunaos.blueshell`, [tuna-os/blueshell](https://github.com/tuna-os/blueshell)) | Ptyxis: the Ghostty engine with a Ptyxis-style UI and Toolbox / Distrobox / Podman tabs; on FlatPark | parity with our Ptyxis setup (profile and palette, `Ctrl+Alt+T`, Files' Open in Terminal) and a few more months of releases |
+| Mariner (`io.github.romgrk.Mariner`, [romgrk/mariner](https://github.com/romgrk/mariner)) | Files: typeahead, split view, a Space-bar preview, full-text search | a maintained, packaged release (upstream is a beta idle since July; the tuna-os fork was deleted on 2026-12-09, [tuna-os/docs#935](https://github.com/tuna-os/docs/issues/935)) |
+| Compass (`org.tunaos.compass`, [tuna-os/compass](https://github.com/tuna-os/compass)) | a Raycast-style launcher next to Shell search, forked from Vicinae; on FlatPark | aarch64 builds, and its Shell extension on extensions.gnome.org |
+| Quickcast (`org.tunaos.Quickcast`, [tuna-os/quickcast](https://github.com/tuna-os/quickcast)) | Kooha in extra: a fork of it with a webcam overlay | on FlatPark, on a current GNOME runtime |
 | Letters, Tables, Decks (`org.tunaos.letters`, `.tables`, `.decks`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite)) | a GTK4 office suite next to LibreOffice | out of pre-alpha (on FlatPark already, x86_64 only) |
 | Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
 | Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |
