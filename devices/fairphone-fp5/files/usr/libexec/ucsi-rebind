@@ -8,8 +8,9 @@
 # to re-initialize the USB-C data path, making USB 2.0 devices
 # (e.g. touchscreens) appear on the host controller.
 #
-# Rate-limited to prevent infinite loops: the rebind itself triggers
-# a partner add event which would re-trigger this script via udev.
+# Started by udev only for partners offering DisplayPort alt mode
+# (80-fairphone-fp5.rules). Rate-limited to prevent infinite loops: the
+# rebind itself re-adds the partner, which would re-trigger this script.
 
 DRIVER_PATH=/sys/bus/auxiliary/drivers/ucsi_glink.pmic_glink_ucsi
 DEVICE=pmic_glink.ucsi.0
