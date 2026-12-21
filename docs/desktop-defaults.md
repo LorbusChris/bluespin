@@ -292,7 +292,8 @@ Candidates that stay out until the condition holds.
 
 | Candidate | Would replace or add | Condition |
 | --- | --- | --- |
-| Letter (`io.github.stalvatero.Letter`, [stalvatero/letter](https://github.com/stalvatero/letter)) | a GNOME Online Accounts / EDS mail client next to Thunderbird | on Flathub, with aarch64 |
+| Mandelbrot (`org.tunaos.mandelbrot`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite/tree/main/mandelbrot)) | Fractal: a fork of it with native MatrixRTC voice and video calls | released on FlatPark or Flathub (source builds only so far), with calls out of experimental |
+| Letters, Tables, Decks (`org.tunaos.letters`, `.tables`, `.decks`, [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite)) | a GTK4 office suite next to LibreOffice | out of pre-alpha (on FlatPark already, x86_64 only) |
 | Reflection (`cx.modal.Reflection`, [p2panda/reflection](https://github.com/p2panda/reflection)) | collaborative local-first notes | on Flathub stable (Beta only so far) |
 | Mojitori (`net.trowell.mojitori`, [haydn/mojitori](https://gitlab.gnome.org/haydn/mojitori)) | offline OCR in the extra catalog, the slot TextSnatcher left | [flathub/net.trowell.mojitori#1](https://github.com/flathub/net.trowell.mojitori/issues/1) (fails on Intel integrated graphics) resolved, and a few releases in |
 
