@@ -1,0 +1,50 @@
+---
+# U-Boot for the Fairphone 5, built from source: mainline U-Boot at the
+# release pinned in devices/fairphone-fp5/build-aux/u-boot.env (Renovate
+# follows the tags), by tools/build-u-boot.sh, into the Android boot image
+# the disk image flashes to boot_a/boot_b. build-disk.yml calls this and
+# hands the image to the disk job; a pull request that touches the pin or
+# the build builds it on its own, so a Renovate bump is proven before it
+# lands.
+name: Build U-Boot
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'devices/*/build-aux/u-boot.env'
+      - 'tools/build-u-boot.sh'
+      - '.github/workflows/build-u-boot.yml'
+
+jobs:
+  u-boot:
+    name: u-boot (fairphone-fp5)
+    # Native aarch64, so no cross compiler
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # In the current Fedora, like every other build container here
+      - name: Build
+        run: |
+          mkdir -p out
+          podman run --rm -v "${PWD}:/repo" -w /repo \
+            registry.fedoraproject.org/fedora:45 bash -euxc '
+              dnf -y -q install git make bison flex gcc openssl-devel \
+                gnutls-devel xxd python3 python3-cryptography android-tools
+              tools/build-u-boot.sh fairphone-fp5 out/u-boot-fairphone-fp5.img
+            '
+          sha256sum out/u-boot-fairphone-fp5.img
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: u-boot-fairphone-fp5
+          path: out/u-boot-fairphone-fp5.img
+          retention-days: 1
+          if-no-files-found: error

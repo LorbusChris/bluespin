@@ -110,9 +110,17 @@ jobs:
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "build=${build}" >> "$GITHUB_OUTPUT"
 
+  # U-Boot from source (build-u-boot.yml); the disk job ships it
+  u-boot-release:
+    needs: plan-release
+    if: ${{ github.event_name != 'workflow_run' && needs.plan-release.outputs.build == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-u-boot.yml
+
   disk:
     name: bluespin-fp5 (disk)
-    needs: plan-release
+    needs: [plan-release, u-boot-release]
     if: ${{ github.event_name != 'workflow_run' && needs.plan-release.outputs.build == 'true' }}
     # 24.04, NOT 26.04. pocketblue moved every job to 26.04-arm and then moved
     # the disk-image job specifically back (pocketblue d729297); the container
@@ -166,8 +174,16 @@ jobs:
           DISK_IMAGE_REF: ${{ steps.ref.outputs.image_ref }}
         run: sudo podman pull "${DISK_IMAGE_REF}"
 
+      - name: Fetch U-Boot
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: u-boot-fairphone-fp5
+          path: ${{ runner.temp }}/u-boot
+
       - name: Build, verify and archive the disk image
         uses: ./.github/actions/fp5-disk-image
+        env:
+          U_BOOT_IMAGE: ${{ runner.temp }}/u-boot/u-boot-fairphone-fp5.img
         with:
           image-ref: ${{ steps.ref.outputs.image_ref }}
           artifact-suffix: ${{ needs.plan-release.outputs.tag }}
@@ -229,8 +245,16 @@ jobs:
   # whenever the job is skipped, so the leg carries the display:
   # pr-disk (45). The commit status below is what the pull request sees,
   # and it keeps the family's full name.
-  pr-disk:
+  # U-Boot from source (build-u-boot.yml), once for every disk leg
+  u-boot-pr:
     needs: plan-pr
+    if: ${{ needs.plan-pr.outputs.legs != '[]' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-u-boot.yml
+
+  pr-disk:
+    needs: [plan-pr, u-boot-pr]
     if: ${{ needs.plan-pr.outputs.legs != '[]' }}
     # A newer build of the same pull request's branch supersedes this one;
     # runs with no disk legs never get here, so they cannot cancel it
@@ -293,8 +317,16 @@ jobs:
           [[ -n "${ref}" ]] || { echo "::error::podman load reported no image"; exit 1; }
           echo "ref=${ref}" >> "$GITHUB_OUTPUT"
 
+      - name: Fetch U-Boot
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: u-boot-fairphone-fp5
+          path: ${{ runner.temp }}/u-boot
+
       - name: Build, verify and archive the disk image
         uses: ./.github/actions/fp5-disk-image
+        env:
+          U_BOOT_IMAGE: ${{ runner.temp }}/u-boot/u-boot-fairphone-fp5.img
         with:
           image-ref: ${{ steps.load.outputs.ref }}
           artifact-suffix: pr-${{ needs.plan-pr.outputs.pr }}
