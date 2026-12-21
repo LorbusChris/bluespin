@@ -22,7 +22,7 @@ jobs:
   u-boot:
     name: u-boot (fairphone-fp5)
     # Native aarch64, so no cross compiler
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
     steps:
