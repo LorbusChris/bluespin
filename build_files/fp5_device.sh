@@ -23,7 +23,7 @@ fp5_install_device_files() {
 
     # set-bt-mac is tracked mode 0644 upstream; the others are already 0755.
     chmod +x /usr/libexec/fp5-load-dsp /usr/libexec/set-bt-mac \
-        /usr/libexec/set-modem-sim-slot /usr/libexec/ucsi-rebind \
+        /usr/libexec/set-modem-sim-slot \
         /usr/libexec/grow-rootfs
 
     # Assert the linchpin landed. Without this file the kernel's %posttrans in
