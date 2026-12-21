@@ -374,6 +374,8 @@ dnf -y copr disable ublue-os/packages
 dnf -y copr enable lorbus/network-displays
 dnf -y install gnome-network-displays gnome-network-displays-extension
 dnf -y copr disable lorbus/network-displays
+# The extension needs the daemon in the session; no preset enables it.
+systemctl --global enable network-displays-daemon.service
 
 # The starship prompt, for interactive bash shells: a checksum-pinned
 # upstream binary (Fedora does not package it) -- see build_files/starship.sh
