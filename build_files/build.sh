@@ -70,8 +70,9 @@ dnf -y install "${ostree_repo[@]}" \
 
 # Flatpaks are installed at boot from /usr/share/flatpak/preinstall.d. Note:
 # preinstall tracks these entries, so removing one later uninstalls the app
-# from users' systems. One system set for every platform; everything else is
-# an opt-in per-user catalog (see the install-flatpaks recipe).
+# from users' systems. One system set for every platform (dx.sh adds dx's
+# own); everything else is an opt-in per-user catalog (see the
+# install-flatpaks recipe).
 PREINSTALL_FILES=(
     /ctx/files/usr/share/flatpak/preinstall.d/desktop.preinstall
 )

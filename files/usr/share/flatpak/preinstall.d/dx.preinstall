@@ -1,0 +1,13 @@
+# bluespin-dx's own preinstalled flatpaks, on top of desktop.preinstall.
+# Both come from FlatPark, as its signed wrappers around the vendors' release
+# builds. SolidCraft is FlatPark's community package: the official
+# io.tangencylabs.solidcraft repository is unsigned.
+# NOTE: flatpak-preinstall tracks these entries; removing an entry later
+# uninstalls that app from users' systems. Remove deliberately.
+# bluespin-arches: x86_64
+[Flatpak Preinstall ai.storyteller.photocraft]
+Branch=stable
+IsRuntime=false
+[Flatpak Preinstall io.github.bherbruck.SolidCraft]
+Branch=stable
+IsRuntime=false
