@@ -268,3 +268,8 @@ install -Dm0644 /ctx/files/usr/lib/systemd/system/bluespin-dx-groups.service \
 systemctl enable podman.socket
 systemctl enable libvirt-workaround.service
 systemctl enable bluespin-dx-groups.service
+
+# dx's own preinstalled flatpaks, next to the system set the base installs
+# (PhotoCraft, SolidCraft). The base's preinstall unit picks them up.
+install -Dm0644 -t /usr/share/flatpak/preinstall.d/ \
+    /ctx/files/usr/share/flatpak/preinstall.d/dx.preinstall
