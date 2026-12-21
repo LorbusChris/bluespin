@@ -36,4 +36,8 @@ if [ -z "$(ls -A "$SENSORS/dsp" 2>/dev/null)" ]; then
     exit 0
 fi
 
+# persist's registry files are root-only (0600), so hexagonrpcd, running as
+# fastrpc, cannot read them and the ADSP brings up no sensors.
+chown -R fastrpc:fastrpc "$SENSORS/sensors/registry"
+
 modprobe qcom_q6v5_pas
