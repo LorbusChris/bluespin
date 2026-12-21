@@ -240,6 +240,31 @@ jobs:
               # them from this run. Media-flagged legs always run: the
               # medium is built inside the leg, so a prior run without
               # the flag proves the container but not the artifact.
+              #
+              # A pull request opened with labels also gets an opened
+              # run that already carries them, and it can still be
+              # planning by now. Wait (bounded) until every older
+              # active run of this SHA has finished its plan job, so its
+              # legs exist for the check below; newer runs wait on this
+              # one in turn.
+              if [[ "${bluespin}${dx}${surface}${fp5}${server}" != '[][][][][]' ]]; then
+                for _ in $(seq 1 30); do
+                  planning="$(
+                    gh api "repos/${REPO}/actions/runs?head_sha=${HEAD_SHA}&event=pull_request&per_page=20" \
+                      -q ".workflow_runs[]
+                          | select(.id < ${RUN_ID} and .name == \"${WORKFLOW_NAME}\" and .status != \"completed\")
+                          | .id" \
+                    | while read -r id; do
+                        gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
+                          -q '[.jobs[] | select(.name == "plan")]
+                              | if length == 0 then 1 else map(select(.status != "completed")) | length end'
+                      done | awk '{ n += $1 } END { print n + 0 }'
+                  )"
+                  [[ "${planning}" -eq 0 ]] && break
+                  echo "waiting for ${planning} older run(s) of ${HEAD_SHA} to finish planning"
+                  sleep 10
+                done
+              fi
               coverage="$(
                 gh api "repos/${REPO}/actions/runs?head_sha=${HEAD_SHA}&event=pull_request&per_page=20" \
                   -q ".workflow_runs[]
