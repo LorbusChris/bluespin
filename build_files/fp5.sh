@@ -105,9 +105,15 @@ dnf -y distro-sync --enablerepo="${GNOME_MOBILE_REPO}" --allowerasing \
     --setopt=allow_vendor_change=true \
     gnome-shell
 
+# First-boot setup from the same COPR: its build fits phones in portrait.
+# Its own transaction, so it cannot hold back the shell.
+dnf -y distro-sync --enablerepo="${GNOME_MOBILE_REPO}" \
+    --setopt=allow_vendor_change=true \
+    gnome-initial-setup
+
 # Prove we got the mobile builds and not Fedora's. Without this a repo that
 # went missing would silently ship stock GNOME under a mobile image name.
-for pkg in gnome-shell mutter gnome-settings-daemon; do
+for pkg in gnome-shell mutter gnome-settings-daemon gnome-initial-setup; do
     dnf repoquery --installed --qf '%{from_repo}\n' "${pkg}" | grep -q gnome-mobile
 done
 
