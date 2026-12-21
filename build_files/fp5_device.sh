@@ -123,7 +123,8 @@ fp5_install_device_packages() {
         hexagonrpcd-adsp-rootpd.service \
         rmtfs.service \
         tqftpserv.service \
-        fp5-sensors-resume.service
+        fp5-sensors-resume.service \
+        fp5-label-subvolumes.service
 
     # FP5 boots Android-style A/B via u-boot, not EFI/bootupd
     systemctl mask bootloader-update.service

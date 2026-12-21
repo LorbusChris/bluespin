@@ -1,0 +1,17 @@
+[Unit]
+# image-builder leaves the roots of the /var and /var/home btrfs subvolumes
+# unlabeled. Until tmpfiles relabels /var, confined early services are denied
+# on it: systemd-random-seed fails, userdbd/oomd/sysctl get AVCs, and chronyd
+# cannot resolve its user. Two inodes, every boot, before any of them.
+Description=Label the btrfs subvolume roots of the disk image
+DefaultDependencies=no
+RequiresMountsFor=/var /var/home
+Before=sysinit.target systemd-random-seed.service systemd-tmpfiles-setup.service systemd-userdbd.service systemd-oomd.service systemd-sysctl.service
+ConditionSecurity=selinux
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/restorecon /var /var/home
+
+[Install]
+WantedBy=sysinit.target
