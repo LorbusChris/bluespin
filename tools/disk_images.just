@@ -59,12 +59,25 @@ verify-images $device=disk_device:
     export OUTPUT=./output
     tools/postprocess/verify-images.sh
 
-# Download the prebuilt extras, add the flash scripts, and archive it all
+# Build the device's U-Boot from the pinned release (build-aux/u-boot.env),
+# in the same Fedora container CI uses; cross-compiles on a non-arm host
+[group('Disk')]
+u-boot $device=disk_device:
+    mkdir -p ./output
+    podman run --rm --security-opt label=disable -v "${PWD}:/repo" -w /repo \
+        registry.fedoraproject.org/fedora:45 bash -euc '\
+            dnf -y -q install git make bison flex gcc openssl-devel gnutls-devel \
+                xxd python3 python3-cryptography android-tools \
+                $([ "$(uname -m)" = aarch64 ] || echo gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu); \
+            tools/build-u-boot.sh "{{device}}" "output/u-boot-{{device}}.img"'
+
+# Add U-Boot and the flash scripts, and archive it all
 [group('Disk')]
 artifacts $device=disk_device $archive_name=image_name:
     #!/usr/bin/env bash
     set -euo pipefail
 
+    export U_BOOT_IMAGE="${U_BOOT_IMAGE:-output/u-boot-${device}.img}"
     export DEVICE_PATH=devices/${device}
     export DISK_ARCHIVE_COMPRESSOR="${disk_archive_compressor}"
     export DISK_ARCHIVE_EXT="${disk_archive_ext}"

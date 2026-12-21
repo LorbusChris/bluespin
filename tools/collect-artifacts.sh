@@ -17,9 +17,16 @@ if [ -f output/disk.raw ]; then
     mv output/disk.raw out/
 fi
 
-# Prebuilt artifacts from elsewhere (u-boot), sha256-checked
+# Prebuilt artifacts from elsewhere, sha256-checked
 if [ -f "$DEVICE_PATH/build-aux/extra-sources" ]; then
     "$SCRIPTS/download-extra.sh" "$DEVICE_PATH/build-aux/extra-sources"
+fi
+
+# U-Boot, built from source by tools/build-u-boot.sh: in CI by
+# .github/workflows/build-u-boot.yml, locally by `just u-boot`
+if [ -f "$DEVICE_PATH/build-aux/u-boot.env" ]; then
+    : "${U_BOOT_IMAGE:?no U-Boot image: run \`just u-boot\` or set U_BOOT_IMAGE}"
+    install -Dm0644 "$U_BOOT_IMAGE" out/images/u-boot.img
 fi
 
 # Per-device artifact step: installs the flash scripts

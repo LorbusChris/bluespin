@@ -117,6 +117,21 @@
       datasourceTemplate: 'github-tags',
     },
     {
+      // U-Boot for the FP5 (devices/*/build-aux/u-boot.env, built by
+      // build-u-boot.yml): mainline release tags plus the commit each names.
+      // A pin on a release candidate moves to the next one and then to the
+      // release; build-u-boot.yml proves every bump on its pull request.
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^devices/[^/]+/build-aux/u-boot\\.env$/',
+      ],
+      matchStrings: [
+        '# renovate: datasource=github-tags depName=(?<depName>\\S+)\\n[A-Z0-9_]+_REF=(?<currentValue>\\S+)\\n[A-Z0-9_]+_COMMIT=(?<currentDigest>[a-f0-9]{40})',
+      ],
+      datasourceTemplate: 'github-tags',
+      versioningTemplate: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)(?:-(?<prerelease>rc\\d+))?$',
+    },
+    {
       // Upstream watcher for the gnome-shell-extensions fork: GNOME's own
       // tags on their GitLab. A 51.x tag appearing is the rebase signal.
       customType: 'regex',
