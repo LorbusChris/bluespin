@@ -147,6 +147,15 @@ dnf -y upgrade --from-repo="${mm_copr}" --setopt=allow_vendor_change=true \
 dnf -y copr disable lorbus/modemmanager
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' ModemManager)" == "${mm_copr}" ]]
 
+# NetworkManager from our own COPR, as on dx. Only its own packages come
+# from the COPR; the check fails once Fedora's version sorts higher.
+nm_copr=copr:copr.fedorainfracloud.org:lorbus:NetworkManager
+dnf -y copr enable lorbus/NetworkManager
+dnf -y upgrade --from-repo="${nm_copr}" --setopt=allow_vendor_change=true \
+    'NetworkManager*'
+dnf -y copr disable lorbus/NetworkManager
+[[ "$(dnf -q repoquery --installed --qf '%{from_repo}' NetworkManager)" == "${nm_copr}" ]]
+
 # Mobile defaults the desktop table cannot express -- the screen-keyboard
 # key above all: without it there is no on-screen keyboard and a device
 # with no physical keyboard has no text input at all, including at the
