@@ -146,8 +146,8 @@ install -Dm0644 -t /usr/share/applications/ /ctx/files/usr/share/applications/tr
 # defaults this image does not want; the background-logo extension is the
 # Fedora watermark. totem-video-thumbnailer is the legacy of the two video
 # thumbnailers Silverblue ships -- gst-thumbnailers is the one that stays,
-# and the one source of video and audio thumbnails. yelp stays: apps link
-# into it for Help.
+# and the one source of video and audio thumbnails. Yelp goes with the GNOME
+# help it shows (gnome-user-docs); apps' Help links then open nothing.
 remove_if_installed \
     gnome-tweaks \
     gnome-system-monitor \
@@ -160,7 +160,9 @@ remove_if_installed \
     fedora-chromium-config \
     fedora-chromium-config-gnome \
     totem-video-thumbnailer \
-    gnome-shell-extension-background-logo
+    gnome-shell-extension-background-logo \
+    yelp \
+    gnome-user-docs
 
 # Install additional fedora packages
 ADDITIONAL_FEDORA_PACKAGES=(

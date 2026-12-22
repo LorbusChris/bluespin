@@ -232,7 +232,7 @@ Installed on the Silverblue legs, already absent on the Bluefin base.
 | 50 | `fedora-workstation-repositories` | one-toggle Chrome/PyCharm repos | gone | removed |
 | 51 | `fedora-bookmarks` | Fedora bookmarks in browsers | gone | removed |
 | 52 | `fedora-chromium-config` | Fedora's Chromium defaults | gone | removed (+ -gnome subpackage) |
-| 53 | `yelp` | app Help links open | Help links dead | keep |
+| 53 | `yelp` | app Help links open | Help links dead | removed, with `gnome-user-docs` |
 | 54 | video thumbnailers | ships THREE (totem, gst, ours) | removes totem | **gst-thumbnailers only** — totem AND ffmpegthumbnailer dropped; gst decodes via ffmpeg (`gstreamer1-plugin-libav`) |
 | 55 | `gnome-shell-extension-background-logo` | Fedora watermark on desktop | no watermark | removed |
 
