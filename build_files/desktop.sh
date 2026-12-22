@@ -40,8 +40,6 @@ write_desktop_defaults() {
 
         echo "[org.gnome.desktop.wm.preferences]"
         echo "titlebar-font='Adwaita Sans Bold 12 @wght=700'"
-        # Fedora shows only a close button
-        [[ "${mobile}" -eq 0 ]] && echo "button-layout=':minimize,maximize,close'"
         echo
 
         if [[ "${mobile}" -eq 0 ]]; then
