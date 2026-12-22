@@ -29,7 +29,7 @@ Decisions marked **?** are still open.
 | 8 | Power button | suspends | asks | Bluefin · Fedora on fp5 |
 | 9 | App-unresponsive timeout | 5 s | 20 s | Bluefin |
 | 10 | File chooser sorting | mixed | folders first | Bluefin |
-| 11 | Titlebar buttons | close only | minimise, maximise, close | Bluefin · Fedora on fp5 |
+| 11 | Titlebar buttons | close only | minimise, maximise, close | Fedora |
 | 12 | Show desktop | unbound | `Super+D` | Bluefin |
 | 13 | Alt+Tab | switches apps | switches windows (`Super+Tab` = apps) | Bluefin |
 | 14 | Input source switch | `Super+Space` | `Shift+Super+Space` | Bluefin |
