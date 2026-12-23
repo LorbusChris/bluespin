@@ -124,14 +124,22 @@ dnf config-manager setopt "${GNOME_MOBILE_REPO}.enabled=0"
 # Telephony and mobile hardware userland: calls, the SMS/MMS stack, the
 # chat app that fronts it, haptics for the AW86927 vibrator, and the OSK
 # layout viewer. dx carries the same calls/SMS set for telephony
-# development; here it is the phone's actual phone function.
+# development; here it is the phone's actual phone function. Calls itself
+# comes from our COPR, below.
 dnf -y install \
-    calls \
     chatty \
     feedbackd \
     mmsd-tng \
     purple-mm-sms \
     tecla
+
+# Calls from our own COPR, as on dx. The check fails once Fedora's version
+# sorts higher.
+calls_copr=copr:copr.fedorainfracloud.org:lorbus:calls
+dnf -y copr enable lorbus/calls
+dnf -y install calls
+dnf -y copr disable lorbus/calls
+[[ "$(dnf -q repoquery --installed --qf '%{from_repo}' calls)" == "${calls_copr}" ]]
 
 # ModemManager from our own COPR: Fedora's 1.24.2 plus upstream's netlink
 # use-after-free fix (MR !1509, issue #1110). Without it ModemManager
