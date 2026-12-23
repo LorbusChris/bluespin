@@ -186,9 +186,13 @@ if [[ ! "${IMAGE_NAME}" =~ nvidia ]]; then
     dnf -y install rocm-hip rocm-opencl rocm-smi rocminfo
 fi
 
+# Calls from our own COPR. The check fails once Fedora's version sorts
+# higher.
+calls_copr=copr:copr.fedorainfracloud.org:lorbus:calls
 dnf -y copr enable lorbus/calls
 dnf -y install calls
 dnf -y copr disable lorbus/calls
+[[ "$(dnf -q repoquery --installed --qf '%{from_repo}' calls)" == "${calls_copr}" ]]
 
 # NetworkManager from our own COPR, replacing the base's: only its own
 # packages come from the COPR. Fail if Fedora's is still installed, which
