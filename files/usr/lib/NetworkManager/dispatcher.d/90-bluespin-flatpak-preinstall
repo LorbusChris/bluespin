@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start the flatpak preinstall when the network comes up: on a first boot it
+# often is not up yet (a phone gets Wi-Fi in initial setup), and the boot-time
+# run skips itself. A no-op once the preinstall has run in this boot.
+case "$2" in
+up | connectivity-change)
+    systemctl start --no-block bluespin-flatpak-preinstall.service
+    ;;
+esac

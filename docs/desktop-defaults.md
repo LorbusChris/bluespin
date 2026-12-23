@@ -259,6 +259,9 @@ log; the files are the authority):
   dissolved. Preinstall tracks its entries, so apps that left the system
   tier are uninstalled from existing installations on the next preinstall
   run; the ones promoted into it keep their installs (tracking is per-ref).
+  It runs once per boot, and only on an unmetered connection; on a first
+  boot without network (a phone before initial setup) NetworkManager starts
+  it when the network comes up (2026-12-23).
 - **System, preinstalled on bluespin-dx only** (2026-12-21):
   [dx.preinstall](../files/usr/share/flatpak/preinstall.d/dx.preinstall),
   on top of the set above — PhotoCraft (photo editor), CadCraft (2D
@@ -296,6 +299,10 @@ log; the files are the authority):
     (RDP and VNC, preinstalled in place of GNOME Connections). Each is
     filtered to its one stable app: the Hylki repo also serves Vireo, the
     old Veem and beta channels.
+- Fedora's OCI remote is not configured: `flatpak-add-fedora-repos.service`
+  is masked (2026-12-23). The preinstall took apps from it over Flathub, and
+  pulling from an OCI registry needs a session bus the boot-time service does
+  not have, so a fresh FP5 installed nothing.
 - Passes (`me.sanchezrodriguez.passes`) is preinstalled for boarding passes,
   tickets and loyalty cards (PKPass/esPass); adaptive, so it serves the phone.
 

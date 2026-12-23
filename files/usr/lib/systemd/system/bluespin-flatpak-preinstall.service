@@ -11,6 +11,10 @@ ConditionPathExistsGlob=/usr/share/flatpak/preinstall.d/*.preinstall
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+# Skipped without an unmetered network; NetworkManager's dispatcher hook
+# (90-bluespin-flatpak-preinstall) starts it again when the network comes up,
+# and RemainAfterExit keeps that to one run per boot
+ExecCondition=/usr/libexec/bluespin-flatpak-preinstall-ready
 # Not fatal: a flatpak that fails to resolve should not put the unit in a
 # failed state on every boot
 ExecStart=-/usr/bin/flatpak preinstall -y --noninteractive
