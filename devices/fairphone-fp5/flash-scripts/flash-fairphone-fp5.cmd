@@ -20,6 +20,10 @@ if errorlevel 1 exit /b 1
 fastboot flash logdump images\fedora_esp.raw -S 256M
 if errorlevel 1 exit /b 1
 
+rem Erase first: a reflash otherwise keeps the old filesystem's blocks
+fastboot erase userdata
+if errorlevel 1 exit /b 1
+
 fastboot flash userdata images\fedora_rootfs.raw -S 256M
 if errorlevel 1 exit /b 1
 
