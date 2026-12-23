@@ -88,7 +88,7 @@ nothing and files a user's later install for free.
 | Folder | Label | Populated by | From our set today |
 | --- | --- | --- | --- |
 | Utilities | Utilities | `X-GNOME-Utilities` + named | Flatseal, Warehouse, Extension Manager, Extensions Store, Ignition, Refine, Smile, Disk Utility |
-| Graphics | Graphics | `Graphics` | GIMP, Inkscape, Pinta, Loupe, Gradia; dx: PhotoCraft, SolidCraft |
+| Graphics | Graphics | `Graphics` | GIMP, Inkscape, Pinta, Loupe, Gradia; dx: PhotoCraft, CadCraft, SolidCraft |
 | Office | Office | `Office` | LibreOffice, Calendar, Contacts, Planify, Papers |
 | Internet | Internet | `Network` | Firefox, Thunderbird, Hylki, Fractal, Dino, Signal, Dialect, Mote |
 | Multimedia | Sound & Video | `AudioVideo` | Amberol, Shortwave, Podcasts, Showtime, Snapshot, EarTag, Sound Recorder |
@@ -261,11 +261,14 @@ log; the files are the authority):
   run; the ones promoted into it keep their installs (tracking is per-ref).
 - **System, preinstalled on bluespin-dx only** (2026-12-21):
   [dx.preinstall](../files/usr/share/flatpak/preinstall.d/dx.preinstall),
-  on top of the set above — PhotoCraft (photo editor) and SolidCraft
-  (parametric 3D CAD), both from FlatPark. SolidCraft is FlatPark's
-  community package (`io.github.bherbruck.SolidCraft`), a signed wrapper
-  around the official release, because upstream's own repository is
-  unsigned.
+  on top of the set above — PhotoCraft (photo editor), CadCraft (2D
+  drafting, added 2026-12-23) and SolidCraft (parametric 3D CAD), all from
+  FlatPark. PhotoCraft and CadCraft are ArtCraft's; ArtCraft's own OCI
+  remote (`oci+https://getartcraft.com`) ships the same releases, but its
+  builds add `org.freedesktop.Flatpak=talk` (host command execution),
+  which FlatPark's do not. SolidCraft is FlatPark's community package
+  (`io.github.bherbruck.SolidCraft`), a signed wrapper around the official
+  release, because upstream's own repository is unsigned.
 - **Opt-in, per-user, on any platform**:
   [extra.list](../files/usr/share/bluespin/flatpaks/extra.list) (general
   desktop) and [dx.list](../files/usr/share/bluespin/flatpaks/dx.list)
@@ -285,8 +288,9 @@ log; the files are the authority):
   keys under `files/etc/flatpak/remotes.d/`, each with a filter in
   `/usr/share/bluespin/flatpak/`:
   - [FlatPark](https://flatpark.org), a community remote of mostly vendor
-    binaries; the GNOME Extensions Store and dx's PhotoCraft and SolidCraft
-    come from it. It is filtered so it does not offer hyprlab's apps.
+    binaries; the GNOME Extensions Store and dx's PhotoCraft, CadCraft and
+    SolidCraft come from it. It is filtered so it does not offer hyprlab's
+    apps.
   - hyprlab's own repos for **Hylki** (mail, preinstalled next to
     Thunderbird; it has an opt-in MCP server for AI agents) and **Mote**
     (RDP and VNC, preinstalled in place of GNOME Connections). Each is
