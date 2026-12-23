@@ -70,7 +70,18 @@ install_flathub_and_preinstall() {
     install -Dm0644 -t /usr/share/flatpak/preinstall.d/ "$@"
     install -Dm0644 /ctx/files/usr/lib/systemd/system/bluespin-flatpak-preinstall.service \
         /usr/lib/systemd/system/bluespin-flatpak-preinstall.service
+    install -Dm0755 /ctx/files/usr/libexec/bluespin-flatpak-preinstall-ready \
+        /usr/libexec/bluespin-flatpak-preinstall-ready
+    install -Dm0755 /ctx/files/usr/lib/NetworkManager/dispatcher.d/90-bluespin-flatpak-preinstall \
+        /usr/lib/NetworkManager/dispatcher.d/90-bluespin-flatpak-preinstall
+    install -Dm0644 /ctx/files/usr/lib/tmpfiles.d/bluespin-flatpak.conf \
+        /usr/lib/tmpfiles.d/bluespin-flatpak.conf
     systemctl enable bluespin-flatpak-preinstall.service
+    # Fedora's OCI remote is not one of ours: preinstall would take apps from
+    # it over Flathub, and pulling from an OCI registry needs a session bus the
+    # system service does not have. Masked, as first-boot presets re-enable a
+    # merely disabled unit.
+    systemctl mask flatpak-add-fedora-repos.service
 }
 
 # The multimedia stack Fedora cannot ship: full ffmpeg (H.264/H.265/AAC and

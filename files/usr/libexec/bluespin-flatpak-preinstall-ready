@@ -1,0 +1,17 @@
+#!/bin/sh
+# ExecCondition of bluespin-flatpak-preinstall.service: run only on a network
+# connection that is not metered, so a phone without Wi-Fi does not pull
+# gigabytes of runtimes over mobile data. Exit 1 skips the run; the
+# NetworkManager dispatcher hook starts the unit again when the network is up.
+
+# Without NetworkManager there is nothing to wait for
+systemctl -q is-active NetworkManager.service || exit 0
+
+nm-online -q -t 30 || exit 1
+
+# NMMetered: 1 = yes, 3 = guessed yes (mobile broadband)
+case "$(busctl get-property org.freedesktop.NetworkManager \
+    /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Metered 2>/dev/null)" in
+"u 1" | "u 3") exit 1 ;;
+esac
+exit 0
