@@ -12,6 +12,8 @@ fastboot erase dtbo
 fastboot erase vendor_boot
 fastboot flash boot     images/u-boot.img --slot=all
 fastboot flash logdump  images/fedora_esp.raw  -S 256M
+# Erase first: a reflash otherwise keeps the old filesystem's blocks
+fastboot erase userdata
 fastboot flash userdata images/fedora_rootfs.raw -S 256M
 
 echo 'done flashing, rebooting now'
