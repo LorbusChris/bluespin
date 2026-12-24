@@ -193,6 +193,10 @@ dnf -y copr enable lorbus/calls
 dnf -y install calls
 dnf -y copr disable lorbus/calls
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' calls)" == "${calls_copr}" ]]
+# Its daemon handles incoming calls. The autostart entry is hidden under the
+# systemd-managed session and no preset enables the user unit instead, so
+# until Calls was opened once, a call rang only in ModemManager.
+systemctl --global enable calls-daemon.service
 
 # NetworkManager from our own COPR, replacing the base's: only its own
 # packages come from the COPR. Fail if Fedora's is still installed, which
