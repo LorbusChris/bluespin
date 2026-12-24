@@ -168,6 +168,19 @@ dnf -y upgrade --from-repo="${nm_copr}" --setopt=allow_vendor_change=true \
 dnf -y copr disable lorbus/NetworkManager
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' NetworkManager)" == "${nm_copr}" ]]
 
+# libcamera with the pending software ISP autofocus work, and PipeWire
+# rebuilt against it (libcamera's soname changes with every release).
+# Without it nothing moves the camera lenses. The check fails once Fedora's
+# PipeWire sorts higher: rebuild ours then.
+lcam_copr=copr:copr.fedorainfracloud.org:lorbus:libcamera
+dnf -y copr enable lorbus/libcamera
+dnf -y upgrade --from-repo="${lcam_copr}" --setopt=allow_vendor_change=true \
+    'libcamera*' 'pipewire*'
+dnf -y copr disable lorbus/libcamera
+for pkg in libcamera pipewire pipewire-plugin-libcamera; do
+    [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' "${pkg}")" == "${lcam_copr}" ]]
+done
+
 # Mobile defaults the desktop table cannot express -- the screen-keyboard
 # key above all: without it there is no on-screen keyboard and a device
 # with no physical keyboard has no text input at all, including at the

@@ -488,6 +488,7 @@ Everything in a shipped image that is not from Fedora's own repos:
 | [lorbus/network-displays](https://copr.fedorainfracloud.org/coprs/lorbus/network-displays/) COPR | `gnome-network-displays` + extension |
 | [lorbus/calls](https://copr.fedorainfracloud.org/coprs/lorbus/calls/) COPR (dx) | `calls` |
 | [lorbus/NetworkManager](https://copr.fedorainfracloud.org/coprs/lorbus/NetworkManager/) COPR (dx) | `NetworkManager`, replacing Fedora's |
+| [lorbus/libcamera](https://copr.fedorainfracloud.org/coprs/lorbus/libcamera/) COPR (fp5) | `libcamera` with software ISP autofocus, `pipewire` rebuilt against it |
 | [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR (surface) | the surface `kernel`, `iptsd` |
 | packages.microsoft.com (dx, repo shipped disabled) | `code` |
 | pkgs.tailscale.com (repo shipped disabled) | `tailscale` |
