@@ -486,14 +486,20 @@ Everything in a shipped image that is not from Fedora's own repos:
 | RPMFusion (repos shipped disabled) | `ffmpeg`, `fdk-aac`, `libheif-freeworld`, `mesa-va-drivers-freeworld`, `intel-media-driver`, `pipewire-codec-aptx` |
 | [ublue-os/packages](https://copr.fedorainfracloud.org/coprs/ublue-os/packages/) COPR | `uupd`, `ublue-os-udev-rules`, `oversteer-udev` |
 | [lorbus/network-displays](https://copr.fedorainfracloud.org/coprs/lorbus/network-displays/) COPR | `gnome-network-displays` + extension |
-| [lorbus/calls](https://copr.fedorainfracloud.org/coprs/lorbus/calls/) COPR (dx) | `calls` |
-| [lorbus/NetworkManager](https://copr.fedorainfracloud.org/coprs/lorbus/NetworkManager/) COPR (dx) | `NetworkManager`, replacing Fedora's |
+| [lorbus/calls](https://copr.fedorainfracloud.org/coprs/lorbus/calls/) COPR (dx, fp5) | `calls` |
+| [lorbus/NetworkManager](https://copr.fedorainfracloud.org/coprs/lorbus/NetworkManager/) COPR (dx, fp5) | `NetworkManager`, replacing Fedora's |
 | [lorbus/libcamera](https://copr.fedorainfracloud.org/coprs/lorbus/libcamera/) COPR (fp5) | `libcamera` with software ISP autofocus, `pipewire` rebuilt against it |
+| [lorbus/modemmanager](https://copr.fedorainfracloud.org/coprs/lorbus/modemmanager/) COPR (fp5) | `ModemManager`, replacing Fedora's |
 | [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR (surface) | the surface `kernel`, `iptsd` |
+| [@mobility/sc7280](https://copr.fedorainfracloud.org/coprs/g/mobility/sc7280/) COPR (fp5) | the sc7280 `kernel` |
+| [@mobility/gnome-mobile](https://copr.fedorainfracloud.org/coprs/g/mobility/gnome-mobile/) COPR (fp5) | the mobile `gnome-shell`, `mutter`, `gnome-settings-daemon` and `gnome-initial-setup`, replacing Fedora's |
+| [@mobility/common](https://copr.fedorainfracloud.org/coprs/g/mobility/common/) COPR (fp5) | `hexagonrpc`, `libssc`, `blob-wrangler`, `iio-sensor-proxy` replacing Fedora's |
+| [pocketblue/sc7280](https://copr.fedorainfracloud.org/coprs/pocketblue/sc7280/) COPR (fp5) | `alsa-ucm-conf-qcom-sc7280` |
+| [pocketblue/common](https://copr.fedorainfracloud.org/coprs/pocketblue/common/) COPR (fp5) | `usb-network`, `make-dynpart-mappings` |
 | packages.microsoft.com (dx, repo shipped disabled) | `code` |
 | pkgs.tailscale.com (repo shipped disabled) | `tailscale` |
 | Upstream GitHub release, sha256-pinned | `starship` |
-| Vendored in this repo | `v4l2loopback` (submodule, built + signed in the kernel-builder stage), the ujust library and recipes |
+| Vendored in this repo | `v4l2loopback` (submodule, built + signed in the kernel-builder stage), the ujust library and recipes, the FP5 device layer from pocketblue ([devices/](devices/)) |
 | Pinned repo + commit, fetched at build | the GNOME Shell extensions ([extensions.sh](build_files/extensions.sh)) |
 
 No third-party repo or COPR is left enabled in a shipped image: each is
