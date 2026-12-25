@@ -23,6 +23,8 @@ source /ctx/build_files/extensions.sh
 source /ctx/build_files/silverblue_base.sh
 # shellcheck source=build_files/starship.sh
 source /ctx/build_files/starship.sh
+# shellcheck source=build_files/repos.sh
+source /ctx/build_files/repos.sh
 # shellcheck source=build_files/desktop.sh
 source /ctx/build_files/desktop.sh
 # shellcheck source=build_files/identity.sh
@@ -359,23 +361,14 @@ getcap /usr/bin/nethogs | grep -q 'cap_net_raw'
 # Blue as one package. The Bluefin base already carries the same rules as
 # unowned files its build copies in; installing the package takes ownership
 # of them, so every branch ends up with the same rules from the same source.
-dnf -y copr enable ublue-os/packages
-dnf -y install oversteer-udev
-# ublue-os-udev-rules is noarch and ublue has not built it since 45
-# branched -- the fedora-45 chroots hold a "forked" placeholder, no RPM --
-# so when a release's own chroot cannot answer, take 44's: the same bits
-# `latest` ships. Dead code once ublue rebuilds for that release.
-if ! dnf -y install ublue-os-udev-rules; then
-    dnf -y copr enable ublue-os/packages "fedora-44-$(uname -m)"
-    dnf -y install ublue-os-udev-rules
-fi
-dnf -y copr disable ublue-os/packages
+copr_repo ublue-os/packages
+dnf -y install --enable-repo=copr:copr.fedorainfracloud.org:ublue-os:packages \
+    oversteer-udev ublue-os-udev-rules
 
-# Our own COPR extension. Enable/install/disable so no COPR is left active in
-# the shipped image.
-dnf -y copr enable lorbus/network-displays
-dnf -y install gnome-network-displays gnome-network-displays-extension
-dnf -y copr disable lorbus/network-displays
+# Our own COPR extension, from its repo file shipped disabled (repos.sh).
+copr_repo lorbus/network-displays
+dnf -y install --enable-repo=copr:copr.fedorainfracloud.org:lorbus:network-displays \
+    gnome-network-displays gnome-network-displays-extension
 # The extension needs the daemon in the session; no preset enables it.
 systemctl --global enable network-displays-daemon.service
 
@@ -398,8 +391,8 @@ install -Dm0644 /ctx/files/etc/profile.d/97-bluespin-container-clis.sh \
 # path is release-agnostic, so one repo file serves every branch. tailscaled
 # runs but stays idle until `tailscale up`; `ujust tailscale-operator` then
 # lets your user drive it without sudo.
-install -Dm0644 /ctx/files/etc/yum.repos.d/tailscale.repo \
-    /etc/yum.repos.d/tailscale.repo
+install -Dm0644 /ctx/files/usr/share/dnf5/repos.d/tailscale.repo \
+    "${VENDOR_REPOS_DIR}/tailscale.repo"
 dnf -y install --enablerepo=tailscale-stable tailscale
 systemctl enable tailscaled.service
 
@@ -505,4 +498,5 @@ done
 ############################################################################
 # 9. Cleanup. Last, always.
 ############################################################################
+assert_repo_files_in_usr
 cleanup_silverblue_image

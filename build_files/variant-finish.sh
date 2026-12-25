@@ -17,6 +17,8 @@ source /ctx/build_files/extensions.sh
 source /ctx/build_files/desktop.sh
 # shellcheck source=build_files/silverblue_base.sh
 source /ctx/build_files/silverblue_base.sh
+# shellcheck source=build_files/repos.sh
+source /ctx/build_files/repos.sh
 
 set_image_identity "${platform}"
 
@@ -26,4 +28,5 @@ write_enabled_extensions_override "${ENABLED_EXTENSIONS[@]}"
 
 write_desktop_defaults "${platform}"
 
+assert_repo_files_in_usr
 cleanup_silverblue_image

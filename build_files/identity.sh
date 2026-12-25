@@ -23,8 +23,8 @@ os_release_set() {
 #
 # ID stays "fedora" on purpose: dnf's copr plugin builds its chroot name
 # from $ID-$VERSION_ID, so a custom ID asks for a chroot nobody publishes --
-# it breaks `dnf copr enable` both in this build and, worse, for anyone
-# using copr on the installed system, which matters for an image that ships
+# it breaks `dnf copr enable` for anyone using copr on the installed
+# system, which matters for an image that ships
 # copr-cli and fedora-packager. Fedora's own convention is to keep ID and
 # distinguish in VARIANT_ID, which is what Workstation does, so that is
 # what bluespin does too.

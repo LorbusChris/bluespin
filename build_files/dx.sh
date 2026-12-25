@@ -12,6 +12,9 @@
 # Podman is already in the base and podman.socket is enabled below.
 set -xeuo pipefail
 
+# shellcheck source=build_files/repos.sh
+source /ctx/build_files/repos.sh
+
 DX_PACKAGES=(
     # Virtualisation. Deliberately no `qemu` and no `libvirt`: both are
     # metapackages that drag in every architecture's emulator and every
@@ -189,9 +192,8 @@ fi
 # Calls from our own COPR. The check fails once Fedora's version sorts
 # higher.
 calls_copr=copr:copr.fedorainfracloud.org:lorbus:calls
-dnf -y copr enable lorbus/calls
-dnf -y install calls
-dnf -y copr disable lorbus/calls
+copr_repo lorbus/calls
+dnf -y install --enable-repo="${calls_copr}" calls
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' calls)" == "${calls_copr}" ]]
 # Its daemon handles incoming calls. The autostart entry is hidden under the
 # systemd-managed session and no preset enables the user unit instead, so
@@ -202,9 +204,8 @@ systemctl --global enable calls-daemon.service
 # packages come from the COPR. Fail if Fedora's is still installed, which
 # the upgrade leaves in place once Fedora's version sorts higher.
 nm_copr=copr:copr.fedorainfracloud.org:lorbus:NetworkManager
-dnf -y copr enable lorbus/NetworkManager
-dnf -y upgrade --from-repo="${nm_copr}" 'NetworkManager*'
-dnf -y copr disable lorbus/NetworkManager
+copr_repo lorbus/NetworkManager
+dnf -y upgrade --enable-repo="${nm_copr}" --from-repo="${nm_copr}" 'NetworkManager*'
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' NetworkManager)" == "${nm_copr}" ]]
 
 # cosign, to verify the very images and attestations this machine runs and
@@ -227,9 +228,10 @@ fi
 dnf -y install "${cosign_rpm}"
 rm -f "${cosign_rpm}"
 
-# VS Code from Microsoft's repo, enabled only for this transaction so the repo
-# is never left active in the image
-tee /etc/yum.repos.d/vscode.repo << 'EOF'
+# VS Code from Microsoft's repo, shipped disabled (repos.sh) and enabled only
+# for this transaction
+mkdir -p "${VENDOR_REPOS_DIR}"
+tee "${VENDOR_REPOS_DIR}/vscode.repo" << 'EOF'
 [code]
 name=Visual Studio Code
 baseurl=https://packages.microsoft.com/yumrepos/vscode

@@ -7,6 +7,8 @@ set -xeuo pipefail
 
 # shellcheck source=build_files/kmod.sh
 source /ctx/build_files/kmod.sh
+# shellcheck source=build_files/repos.sh
+source /ctx/build_files/repos.sh
 
 # The surface kernel and iptsd from our own @mobility/surface COPR,
 # built per Fedora branch from linux-surface's patches rebased onto
@@ -80,19 +82,19 @@ surface_kbd
 
 EOF
 
-# Install Kernel + touch daemon. Enable/install/disable so the COPR is not
-# left active in the shipped image; enabled alongside Fedora's repos rather
-# than --repo, which would hide iptsd's Fedora dependencies (cairomm, ...)
-# from the resolver. The kernel is installed at the EXACT EVR the
+# Install Kernel + touch daemon, from the COPR's repo file shipped disabled
+# (repos.sh); enabled alongside Fedora's repos rather than --repo, which
+# would hide iptsd's Fedora dependencies (cairomm, ...) from the resolver. The kernel is installed at the EXACT EVR the
 # kernel-builder stage resolved and recorded -- never "the newest":
 # on a rawhide-content base a mainline rc (7.3-rc0) overtakes the
 # surface rebase (7.2.x), and newest-wins would quietly ship the stock
 # kernel with a module built for another one. libwacom gets the same
 # exact-EVR treatment from the same COPR.
-dnf -y copr enable @mobility/surface
+surface_copr=copr:copr.fedorainfracloud.org:group_mobility:surface
+copr_repo @mobility/surface
 kevr="$(cat /kernel-out/kver)"
 kevr="${kevr%.*}"
-dnf -y install --setopt=disable_excludes=* \
+dnf -y install --enable-repo="${surface_copr}" --setopt=disable_excludes=* \
     "kernel-${kevr}" \
     "kernel-core-${kevr}" \
     "kernel-modules-${kevr}" \
@@ -101,7 +103,7 @@ dnf -y install --setopt=disable_excludes=* \
     iptsd
 wacom_evr="$(dnf -q repoquery --qf '%{VERSION}-%{RELEASE}\n' \
     --disablerepo='*' \
-    --enablerepo='copr:copr.fedorainfracloud.org:group_mobility:surface' \
+    --enablerepo="${surface_copr}" \
     libwacom | sort -V | tail -1)"
 if [[ -z "${wacom_evr}" ]]; then
     echo "the @mobility/surface COPR has no libwacom for this branch" >&2
@@ -111,9 +113,8 @@ fi
 # IS a vendor change, which newer dnf5 blocks by default -- silently for
 # `upgrade` ("Nothing to do"), loudly for install. The kernel above only
 # sidesteps this because the stock one is erased first.
-dnf -y install --setopt=allow_vendor_change=true \
+dnf -y install --enable-repo="${surface_copr}" --setopt=allow_vendor_change=true \
     "libwacom-${wacom_evr}" "libwacom-data-${wacom_evr}"
-dnf -y copr disable @mobility/surface
 
 # Fail loudly if stock won the libwacom version race (Fedora bumped it
 # and the COPR has not rebuilt yet) rather than quietly ship a surface
