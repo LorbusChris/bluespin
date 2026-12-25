@@ -16,10 +16,17 @@ fp5_install_device_files() {
     # cp -arfT, not install -D: preserves the local-fs.target.wants symlink,
     # the 0755 helper modes and the directory structure verbatim, which keeps
     # these trees byte-diffable against pocketblue.
-    cp -arfT /ctx/devices/common/files/etc /etc
-    cp -arfT /ctx/devices/common/files/usr /usr
-    cp -arfT "${DEV}/files/etc" /etc
-    cp -arfT "${DEV}/files/usr" /usr
+    # The trees keep pocketblue's layout, repo files under etc/yum.repos.d;
+    # those install into dnf5's vendor directory instead (repos.sh).
+    local src
+    for src in /ctx/devices/common/files "${DEV}/files"; do
+        find "${src}/etc" -mindepth 1 -maxdepth 1 ! -name yum.repos.d \
+            -exec cp -arf -t /etc {} +
+        if [[ -d "${src}/etc/yum.repos.d" ]]; then
+            install -Dm0644 -t "${VENDOR_REPOS_DIR}" "${src}"/etc/yum.repos.d/*.repo
+        fi
+        cp -arfT "${src}/usr" /usr
+    done
 
     # set-bt-mac is tracked mode 0644 upstream; the others are already 0755.
     chmod +x /usr/libexec/fp5-load-dsp /usr/libexec/set-bt-mac \
