@@ -493,7 +493,7 @@ Everything in a shipped image that is not from Fedora's own repos:
 | [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR (surface) | the surface `kernel`, `iptsd` |
 | [@mobility/sc7280](https://copr.fedorainfracloud.org/coprs/g/mobility/sc7280/) COPR (fp5) | the sc7280 `kernel` |
 | [@mobility/gnome-mobile](https://copr.fedorainfracloud.org/coprs/g/mobility/gnome-mobile/) COPR (fp5) | the mobile `gnome-shell`, `mutter`, `gnome-settings-daemon` and `gnome-initial-setup`, replacing Fedora's |
-| [@mobility/common](https://copr.fedorainfracloud.org/coprs/g/mobility/common/) COPR (fp5) | `hexagonrpc`, `libssc`, `blob-wrangler`, `iio-sensor-proxy` replacing Fedora's |
+| [@mobility/common](https://copr.fedorainfracloud.org/coprs/g/mobility/common/) COPR (fp5) | `hexagonrpc`, `libssc`, `blob-wrangler`, `dummystreamhack`, `iio-sensor-proxy` replacing Fedora's |
 | [pocketblue/sc7280](https://copr.fedorainfracloud.org/coprs/pocketblue/sc7280/) COPR (fp5) | `alsa-ucm-conf-qcom-sc7280` |
 | [pocketblue/common](https://copr.fedorainfracloud.org/coprs/pocketblue/common/) COPR (fp5) | `usb-network`, `make-dynpart-mappings` |
 | packages.microsoft.com (dx, repo shipped disabled) | `code` |

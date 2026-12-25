@@ -152,6 +152,19 @@ dnf -y copr disable lorbus/calls
 # until Calls was opened once, a call rang only in ModemManager.
 systemctl --global enable calls-daemon.service
 
+# Call audio: the FP5's VoiceCall UCM profile opens the hostless q6voice
+# streams through dummystreamhack, from @mobility/common. The q6voice rework
+# (https://nura.eco/blog/2026/05/08/q6voice-project/) moves that into the
+# kernel; once the profile stops calling dummystreamhack-wrapper, this
+# installs nothing and the build log says to drop it.
+mobility_common=copr:copr.fedorainfracloud.org:group_mobility:common
+if grep -rqs dummystreamhack-wrapper /usr/share/alsa/ucm2/Fairphone/fp5/; then
+    dnf -y install --enable-repo="${mobility_common}" dummystreamhack
+    [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' dummystreamhack)" == "${mobility_common}" ]]
+else
+    echo "::notice::The FP5 UCM no longer uses dummystreamhack: drop it from fp5.sh."
+fi
+
 # ModemManager from our own COPR: Fedora's 1.24.2 plus upstream's netlink
 # use-after-free fix (MR !1509, issue #1110). Without it ModemManager
 # segfaults in netlink_messages_cb whenever the QMAP data connection is
