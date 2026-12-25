@@ -126,8 +126,11 @@ for pkg in gnome-shell mutter gnome-settings-daemon gnome-initial-setup; do
 done
 
 # Leave no COPR live in the shipped image: an enabled repo lets a later
-# `rpm-ostree install` resolve gnome-shell back to Fedora's build.
-dnf config-manager setopt "${GNOME_MOBILE_REPO}.enabled=0"
+# `rpm-ostree install` resolve gnome-shell back to Fedora's build. In the
+# repo file, like pocketblue's above: config-manager setopt would ship an
+# override in /etc, in the file a user's own setopt writes to.
+sed -i 's/^enabled=1$/enabled=0/' "${VENDOR_REPOS_DIR}/gnome-mobile.repo"
+grep -qx 'enabled=0' "${VENDOR_REPOS_DIR}/gnome-mobile.repo"
 
 # Telephony and mobile hardware userland: calls, the SMS/MMS stack, the
 # chat app that fronts it, haptics for the AW86927 vibrator, and the OSK
