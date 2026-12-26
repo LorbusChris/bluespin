@@ -493,7 +493,7 @@ Everything in a shipped image that is not from Fedora's own repos:
 | [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR (surface) | the surface `kernel`, `iptsd` |
 | [@mobility/sc7280](https://copr.fedorainfracloud.org/coprs/g/mobility/sc7280/) COPR (fp5) | the sc7280 `kernel` |
 | [@mobility/gnome-mobile](https://copr.fedorainfracloud.org/coprs/g/mobility/gnome-mobile/) COPR (fp5) | the mobile `gnome-shell`, `mutter`, `gnome-settings-daemon` and `gnome-initial-setup`, replacing Fedora's |
-| [@mobility/common](https://copr.fedorainfracloud.org/coprs/g/mobility/common/) COPR (fp5) | `hexagonrpc`, `libssc`, `blob-wrangler`, `iio-sensor-proxy` replacing Fedora's |
+| [@mobility/common](https://copr.fedorainfracloud.org/coprs/g/mobility/common/) COPR (fp5) | `hexagonrpc`, `libssc`, `blob-wrangler`, `dummystreamhack`, `iio-sensor-proxy` replacing Fedora's |
 | [pocketblue/sc7280](https://copr.fedorainfracloud.org/coprs/pocketblue/sc7280/) COPR (fp5) | `alsa-ucm-conf-qcom-sc7280` |
 | [pocketblue/common](https://copr.fedorainfracloud.org/coprs/pocketblue/common/) COPR (fp5) | `usb-network`, `make-dynpart-mappings` |
 | packages.microsoft.com (dx, repo shipped disabled) | `code` |
@@ -502,10 +502,14 @@ Everything in a shipped image that is not from Fedora's own repos:
 | Vendored in this repo | `v4l2loopback` (submodule, built + signed in the kernel-builder stage), the ujust library and recipes, the FP5 device layer from pocketblue ([devices/](devices/)) |
 | Pinned repo + commit, fetched at build | the GNOME Shell extensions ([extensions.sh](build_files/extensions.sh)) |
 
-No third-party repo or COPR is left enabled in a shipped image: each is
-enabled for its own transaction and disabled again, so nothing on the
-running system resolves against them unless the user turns one on. Flatpaks
-all come from Flathub, validated in CI.
+No third-party repo or COPR is left enabled in a shipped image: each ships
+disabled and is enabled only for its own transaction, so nothing on the
+running system resolves against them unless the user turns one on. Their
+repo files live in `/usr/share/dnf5/repos.d`, as Fedora's own do, so every
+image update keeps them current ([repos.sh](build_files/repos.sh));
+`dnf config-manager setopt <id>.enabled=1` turns one on with an override in
+`/etc`. RPMFusion's stay where its release packages put them. Flatpaks all
+come from Flathub, validated in CI.
 
 ## ISOs
 

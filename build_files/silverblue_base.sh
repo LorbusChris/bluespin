@@ -7,14 +7,13 @@ set -xeuo pipefail
 # uupd, the update daemon this image uses instead of rpm-ostreed-automatic
 # (and instead of GNOME Software, which build.sh removes). From ublue's COPR:
 # Universal Blue's images stop at Fedora 44 but their packages build for every
-# release. Enable/install/disable so no COPR is left active in the shipped
-# image: a live COPR lets a later `rpm-ostree install` resolve against it.
+# release. Its repo file ships disabled (copr_repo, repos.sh): a live COPR
+# lets a later `rpm-ostree install` resolve against it.
 # The timer must be enabled by hand -- the RPM ships no preset, and an image
 # whose one updater never runs would never update.
 install_uupd() {
-    dnf -y copr enable ublue-os/packages
-    dnf -y install uupd
-    dnf -y copr disable ublue-os/packages
+    copr_repo ublue-os/packages
+    dnf -y install --enable-repo=copr:copr.fedorainfracloud.org:ublue-os:packages uupd
     systemctl enable uupd.timer
 }
 
@@ -89,8 +88,8 @@ install_flathub_and_preinstall() {
 # VA-API driver at all -- and the HEVC plugin for libheif. From RPMFusion,
 # which unlike negativo17 (what the Bluefin base uses) publishes for every
 # branch including rawhide, so the same function serves the whole matrix.
-# Same enable/install/disable hygiene as the COPRs: the repos ship installed
-# but disabled, one `dnf config-manager setopt` away for anyone layering.
+# Same hygiene as the COPRs: the repos ship installed but disabled, one `dnf
+# config-manager setopt` away for anyone layering.
 install_multimedia_stack() {
     local relver
     relver="$(dnf --dump-variables 2>/dev/null | sed -n 's/^releasever = //p')"
