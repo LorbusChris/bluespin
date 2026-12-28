@@ -35,7 +35,7 @@ jobs:
     env:
       IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
     steps:
-      # For .github/scripts/retry.sh
+      # For .github/scripts/sign.sh
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -75,21 +75,14 @@ jobs:
               echo "::warning::${1} did not resolve -- its leg did not publish; skipping"
               return 0
             fi
-            # A digest we already signed stays signed: re-signing daily
-            # would only accrete duplicate signature layers, and a tag
+            # Leaves a digest that already has both signatures alone:
+            # re-signing daily would only accrete duplicates, and a tag
             # that no default leg rebuilds (rawhide between opt-in
-            # builds) serves the same digest for weeks
-            if cosign verify --key cosign.pub "${reg}/${1%%:*}@${digest}" > /dev/null 2>&1; then
-              echo "${1}@${digest} already signed; skipping"
-              return 0
-            fi
-            # Keyed then keyless; retried, same Rekor reasoning as
-            # retry.sh explains
-            .github/scripts/retry.sh 3 30 \
-              cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY "${reg}/${1%%:*}@${digest}"
-            .github/scripts/retry.sh 3 30 \
-              cosign sign -y --new-bundle-format=false --use-signing-config=false "${reg}/${1%%:*}@${digest}"
+            # builds) serves the same digest for weeks. A failure must
+            # not keep the remaining digests from being signed.
+            .github/scripts/sign.sh "${reg}/${1%%:*}@${digest}" || failed=1
           }
+          failed=0
 
           # The instance digests, straight from the plan's leg lists
           for leg in $(jq -r '.bluespin[] | "bluespin:\(.fedora_branch)-\(.arch)"' plan.json); do
@@ -114,3 +107,5 @@ jobs:
           for branch in 44 45 rawhide; do
             sign_ref "bluespin:${branch}"
           done
+
+          exit "${failed}"
