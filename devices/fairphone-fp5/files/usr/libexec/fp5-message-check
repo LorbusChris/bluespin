@@ -1,0 +1,15 @@
+#!/bin/bash
+# Keep the phone awake for a moment, online, so that chat and mail apps get
+# their messages: there is no push service they could wake up the phone with.
+# Run by message-check.timer; the display stays off unless a message comes.
+set -u
+
+# Nothing to fetch in airplane mode, and no charge to spare
+radios=$(nmcli --get-values WIFI,WWAN radio)
+[[ $radios == *enabled* ]] || exit 0
+capacity=$(cat /sys/class/power_supply/qcom-battmgr-bat/capacity 2>/dev/null)
+(( ${capacity:-100} > 10 )) || exit 0
+
+# The networks come back after every suspend, Wi-Fi within about 8 seconds
+nm-online --quiet --timeout=20 || exit 0
+sleep 25

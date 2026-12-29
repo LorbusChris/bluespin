@@ -1,0 +1,11 @@
+[Unit]
+Description=Let apps fetch their messages
+Requisite=gnome-session-initialized.target
+After=gnome-session-initialized.target
+
+[Service]
+Type=oneshot
+# The session's lock and not logind's, as only the idle timeouts follow it:
+# the power key still suspends
+ExecStart=/usr/bin/gnome-session-inhibit --inhibit suspend --app-id message-check --reason "Fetching messages" /usr/libexec/fp5-message-check
+TimeoutStartSec=90
