@@ -278,7 +278,8 @@ cosign verify \
 Flatpaks come in two tiers. The system set — one
 [desktop.preinstall](files/usr/share/flatpak/preinstall.d/desktop.preinstall)
 for every platform — ships as [flatpak preinstall](https://docs.flatpak.org/en/latest/flatpak-command-reference.html#flatpak-preinstall)
-entries, the same mechanism current Bluefin uses. Everything else is an
+entries, the same mechanism current Bluefin uses. Only fp5 leaves out one
+entry, Clocks, which it installs as an RPM. Everything else is an
 opt-in per-user catalog under
 [files/usr/share/bluespin/flatpaks/](files/usr/share/bluespin/flatpaks/):
 `extra` (general desktop: GNOME Circle and community apps) and `dx`
@@ -487,6 +488,7 @@ Everything in a shipped image that is not from Fedora's own repos:
 | [ublue-os/packages](https://copr.fedorainfracloud.org/coprs/ublue-os/packages/) COPR | `uupd`, `ublue-os-udev-rules`, `oversteer-udev` |
 | [lorbus/network-displays](https://copr.fedorainfracloud.org/coprs/lorbus/network-displays/) COPR | `gnome-network-displays` + extension |
 | [lorbus/calls](https://copr.fedorainfracloud.org/coprs/lorbus/calls/) COPR (dx, fp5) | `calls` |
+| [lorbus/gnome-clocks](https://copr.fedorainfracloud.org/coprs/lorbus/gnome-clocks/) COPR (fp5) | `gnome-clocks` with alarms that wake up the phone, replacing the flatpak |
 | [lorbus/NetworkManager](https://copr.fedorainfracloud.org/coprs/lorbus/NetworkManager/) COPR (dx, fp5) | `NetworkManager`, replacing Fedora's |
 | [lorbus/libcamera](https://copr.fedorainfracloud.org/coprs/lorbus/libcamera/) COPR (fp5) | `libcamera` with software ISP autofocus, `pipewire` rebuilt against it |
 | [lorbus/modemmanager](https://copr.fedorainfracloud.org/coprs/lorbus/modemmanager/) COPR (fp5) | `ModemManager`, replacing Fedora's |
