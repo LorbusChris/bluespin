@@ -155,6 +155,20 @@ dnf -y install --enable-repo="${calls_copr}" calls
 # until Calls was opened once, a call rang only in ModemManager.
 systemctl --global enable calls-daemon.service
 
+# Clocks from our own COPR instead of the flatpak: a flatpak cannot wake up
+# the phone for an alarm, nor does it start with the session. Fedora's 51.0
+# plus GNOME's open MRs !344 and !432 and a user service, which exits when no
+# alarm is set. Taking the flatpak off the preinstall list also uninstalls it
+# from phones that have it. The check fails once Fedora's version sorts higher.
+clocks_copr=copr:copr.fedorainfracloud.org:lorbus:gnome-clocks
+copr_repo lorbus/gnome-clocks
+dnf -y install --enable-repo="${clocks_copr}" gnome-clocks
+[[ "$(dnf -q repoquery --installed --qf '%{from_repo}' gnome-clocks)" == "${clocks_copr}" ]]
+systemctl --global enable gnome-clocks.service
+desktop_preinstall=/usr/share/flatpak/preinstall.d/desktop.preinstall
+grep -qxF '[Flatpak Preinstall org.gnome.clocks]' "${desktop_preinstall}"
+sed -i '/^\[Flatpak Preinstall org\.gnome\.clocks\]$/,/^IsRuntime=/d' "${desktop_preinstall}"
+
 # Call audio: the FP5's VoiceCall UCM profile opens the hostless q6voice
 # streams through dummystreamhack, from @mobility/common. The q6voice rework
 # (https://nura.eco/blog/2026/05/08/q6voice-project/) moves that into the
