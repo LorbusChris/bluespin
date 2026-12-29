@@ -169,6 +169,10 @@ desktop_preinstall=/usr/share/flatpak/preinstall.d/desktop.preinstall
 grep -qxF '[Flatpak Preinstall org.gnome.clocks]' "${desktop_preinstall}"
 sed -i '/^\[Flatpak Preinstall org\.gnome\.clocks\]$/,/^IsRuntime=/d' "${desktop_preinstall}"
 
+# Wakes up the phone every 15 minutes to let the apps fetch their messages
+# (devices/fairphone-fp5)
+systemctl --global enable message-check.timer
+
 # Call audio: the FP5's VoiceCall UCM profile opens the hostless q6voice
 # streams through dummystreamhack, from @mobility/common. The q6voice rework
 # (https://nura.eco/blog/2026/05/08/q6voice-project/) moves that into the

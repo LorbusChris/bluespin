@@ -1,0 +1,10 @@
+[Unit]
+Description=Wake up the phone to fetch messages
+
+# To turn it off: systemctl --user mask --now message-check.timer
+[Timer]
+OnCalendar=*:0/15
+WakeSystem=yes
+
+[Install]
+WantedBy=timers.target
