@@ -32,11 +32,9 @@ Decisions marked **?** are still open.
 | 11 | Titlebar buttons | close only | minimise, maximise, close | Fedora |
 | 12 | Show desktop | unbound | `Super+D` | Bluefin |
 | 13 | Alt+Tab | switches apps | switches windows (`Super+Tab` = apps) | Bluefin |
-| 14 | Input source switch | `Super+Space` | `Shift+Super+Space` | Bluefin |
 | 15 | Unmaximize | `Super+Down` + `Alt+F5` | `Super+Down` only | Bluefin |
 | 16 | Terminal shortcut | unbound | `Ctrl+Alt+T`, `Ctrl+Alt+Return` | Bluefin, wired to `ptyxis` |
 | 17 | Files shortcut | unbound | `Super+E` | Bluefin |
-| 18 | Search Light | no shortcut, upstream look | `Super+Space` + custom look | shortcut only |
 | 19 | Wallpaper | Fedora day/night set | Bluefin branded set | Fedora |
 | 20 | Background colours | Fedora blue | black / white | Fedora |
 | 21 | Dash favourites | Firefox, Calendar, Files, Software, Text Editor, Calculator | Readymade, Firefox, Thunderbird, Files, Bazaar, Software, Code | **ours** (below) |
