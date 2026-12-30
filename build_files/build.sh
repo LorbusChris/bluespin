@@ -381,6 +381,11 @@ clocks_copr=copr:copr.fedorainfracloud.org:lorbus:gnome-clocks
 copr_repo lorbus/gnome-clocks
 dnf -y install --enable-repo="${clocks_copr}" --from-repo="${clocks_copr}" gnome-clocks
 systemctl --global enable gnome-clocks.service
+# Before it starts for the first time, it takes over the flatpak's settings.
+install -Dm0755 /ctx/files/usr/libexec/bluespin-clocks-settings \
+    /usr/libexec/bluespin-clocks-settings
+install -Dm0644 /ctx/files/usr/lib/systemd/user/gnome-clocks.service.d/50-bluespin-flatpak-settings.conf \
+    /usr/lib/systemd/user/gnome-clocks.service.d/50-bluespin-flatpak-settings.conf
 
 # The starship prompt, for interactive bash shells: a checksum-pinned
 # upstream binary (Fedora does not package it) -- see build_files/starship.sh
