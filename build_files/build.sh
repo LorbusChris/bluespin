@@ -372,6 +372,16 @@ dnf -y install --enable-repo=copr:copr.fedorainfracloud.org:lorbus:network-displ
 # The extension needs the daemon in the session; no preset enables it.
 systemctl --global enable network-displays-daemon.service
 
+# Clocks from our own COPR instead of the flatpak: a flatpak cannot wake up
+# the device for an alarm, nor does it start with the session. Fedora's
+# package plus GNOME's open MRs !344 and !432 and a user service, which exits
+# when no alarm is set. --from-repo, as Fedora's own package has none of that,
+# also once its version sorts higher.
+clocks_copr=copr:copr.fedorainfracloud.org:lorbus:gnome-clocks
+copr_repo lorbus/gnome-clocks
+dnf -y install --enable-repo="${clocks_copr}" --from-repo="${clocks_copr}" gnome-clocks
+systemctl --global enable gnome-clocks.service
+
 # The starship prompt, for interactive bash shells: a checksum-pinned
 # upstream binary (Fedora does not package it) -- see build_files/starship.sh
 # for the pin and the Renovate flow.

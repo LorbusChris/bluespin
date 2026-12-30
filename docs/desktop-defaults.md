@@ -261,7 +261,9 @@ log; the files are the authority):
   run; the ones promoted into it keep their installs (tracking is per-ref).
   It runs once per boot, and only on an unmetered connection; on a first
   boot without network (a phone before initial setup) NetworkManager starts
-  it when the network comes up (2026-12-23).
+  it when the network comes up (2026-12-23). Clocks left the set for the RPM
+  from our COPR (2026-12-30), whose alarms ring without the app being open and
+  wake up the device.
 - **System, preinstalled on bluespin-dx only** (2026-12-21):
   [dx.preinstall](../files/usr/share/flatpak/preinstall.d/dx.preinstall),
   on top of the set above — PhotoCraft (photo editor), CadCraft (2D
