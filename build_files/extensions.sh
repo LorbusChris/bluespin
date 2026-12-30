@@ -269,7 +269,7 @@ install_vendored_extensions() {
     done
 
     # AppIndicator: sources at the repository root
-    cp -r "${src}"/appindicator/{*.js,metadata.json,schemas,icons,interfaces-xml} \
+    cp -r "${src}"/appindicator/{*.js,metadata.json,schemas,icons,interfaces-xml,preferences,tools} \
         "${EXT_DIR}/appindicatorsupport@rgcjonas.gmail.com/"
 
     # Caffeine ships the extension at a known directory
@@ -341,6 +341,17 @@ install_vendored_extensions() {
             glib-compile-schemas --strict "${EXT_DIR}/${uuid}/schemas"
         fi
     done
+
+    # An extension that imports a file we did not copy fails at login only
+    local file import missing=0
+    for uuid in "${VENDORED_EXTENSIONS[@]}"; do
+        while IFS=: read -r file import; do
+            [[ -e "$(dirname "${file}")/${import}" ]] && continue
+            echo "::error::${file} imports ${import}, which is not installed" >&2
+            missing=1
+        done < <(grep -rHoP --include='*.js' "\bfrom\s+['\"]\K\.{1,2}/[^'\"]+" "${EXT_DIR}/${uuid}")
+    done
+    [[ "${missing}" == 0 ]] || return 1
 
     rm -rf "${src}"
 }
