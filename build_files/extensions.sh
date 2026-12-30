@@ -16,7 +16,6 @@ VENDORED_EXTENSIONS=(
     caffeine@patapon.info                                    # Caffeine
     gradia-integration@alexandervanhee.github.io             # Gradia Capture
     mosaicwm@cleomenezesjr.github.io                         # Mosaic WM
-    search-light@icedman.github.com                          # Search Light
     system-monitor@gnome-shell-extensions.gcampax.github.com # System Monitor
     weatherornot@somepaulo.github.io                         # Weather or Not
 )
@@ -76,11 +75,6 @@ MOSAICWM_50_COMMIT=d6c7804de4a84aca428ca27df565eee68761e6ab
 # renovate: datasource=git-refs depName=https://github.com/CleoMenezesJr/MosaicWM branch=main
 MOSAICWM_51_COMMIT=174c3f73f9f04d8ccbfaf58b28e6c351fdc5a7db
 
-# renovate: datasource=git-refs depName=https://github.com/LorbusChris/search-light branch=main
-SEARCH_LIGHT_COMMIT=846ca1d2970d4a5f71e90c8f4ac8f6ed430a9cd0
-# renovate: datasource=git-refs depName=https://github.com/icedman/search-light branch=main
-SEARCH_LIGHT_UPSTREAM_COMMIT=4e93e0e3e2fba8512dfd588177b7a6a2a71c9f1e
-
 # renovate: datasource=git-refs depName=https://gitlab.gnome.org/somepaulo/weather-or-not branch=main
 WEATHER_OR_NOT_COMMIT=690946752621304ad1e0edd6a1eba26d8d2c9913
 
@@ -88,8 +82,7 @@ WEATHER_OR_NOT_COMMIT=690946752621304ad1e0edd6a1eba26d8d2c9913
 # Renovate reads those lines; the build does not
 : "${APPINDICATOR_REF}" "${BAZAAR_INTEGRATION_UPSTREAM_COMMIT}" \
     "${GNOME_SHELL_EXTENSIONS_UPSTREAM_REF}" \
-    "${GRADIA_INTEGRATION_UPSTREAM_COMMIT}" \
-    "${SEARCH_LIGHT_UPSTREAM_COMMIT}"
+    "${GRADIA_INTEGRATION_UPSTREAM_COMMIT}"
 
 # Fetch one pinned repository at an exact commit into dest, as the forge's
 # archive tarball: the commit hash is the whole address, so the fetch is as
@@ -145,13 +138,11 @@ fetch_pinned() {
 #
 #   every platform        AppIndicator, Bazaar Companion, Caffeine,
 #                         Gradia Capture, Network Displays
-#   bluespin, dx, surface Search Light, Weather or Not
+#   bluespin, dx, surface Weather or Not
 #   bluespin-dx           System Monitor, Mosaic WM
 #
-# The two desktop-only rows are what a phone cannot use: Search Light is a
-# centred overlay bound to a keyboard shortcut on a device with no
-# keyboard, and Weather or Not renders next to the clock on a portrait
-# status bar with no room. Both stay installed -- one toggle away.
+# Weather or Not is what a phone cannot use: it renders next to the clock, on
+# a portrait status bar with no room. It stays installed -- one toggle away.
 #
 # Screen Rotate stays installed everywhere but enabled nowhere for now:
 # Fedora's RPM trails the shell (no GNOME 51 declaration), and an enabled
@@ -172,10 +163,7 @@ enabled_extensions_for_platform() {
     )
     case "${platform}" in
         bluespin | bluespin-dx | bluespin-surface)
-            enabled+=(
-                search-light@icedman.github.com
-                weatherornot@somepaulo.github.io
-            )
+            enabled+=(weatherornot@somepaulo.github.io)
             ;;
     esac
     case "${platform}" in
@@ -270,8 +258,6 @@ install_vendored_extensions() {
         "${GNOME_SHELL_EXTENSIONS_COMMIT}" "${src}/gnome-shell-extensions"
     fetch_pinned https://github.com/LorbusChris/gradia-capture \
         "${GRADIA_INTEGRATION_COMMIT}" "${src}/gradia-integration"
-    fetch_pinned https://github.com/LorbusChris/search-light \
-        "${SEARCH_LIGHT_COMMIT}" "${src}/search-light"
     fetch_pinned https://gitlab.gnome.org/somepaulo/weather-or-not \
         "${WEATHER_OR_NOT_COMMIT}" "${src}/weather-or-not"
 
@@ -286,10 +272,8 @@ install_vendored_extensions() {
     cp -r "${src}"/appindicator/{*.js,metadata.json,schemas,icons,interfaces-xml} \
         "${EXT_DIR}/appindicatorsupport@rgcjonas.gmail.com/"
 
-    # Caffeine and Search Light ship the extension at a known directory
+    # Caffeine ships the extension at a known directory
     cp -r "${src}/caffeine/caffeine@patapon.info/." "${EXT_DIR}/caffeine@patapon.info/"
-    cp -r "${src}"/search-light/{*.js,metadata.json,stylesheet.css,schemas} \
-        "${EXT_DIR}/search-light@icedman.github.com/"
 
     # Bazaar and Gradia keep it in src/ with schemas and icons alongside
     cp -r "${src}/bazaar-integration/src/." \

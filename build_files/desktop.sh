@@ -121,9 +121,6 @@ write_desktop_defaults() {
         echo "switch-applications-backward=['<Shift><Super>Tab']"
         echo "switch-windows=['<Alt>Tab']"
         echo "switch-windows-backward=['<Shift><Alt>Tab']"
-        # Move input-source switching off Super+Space
-        echo "switch-input-source=['<Shift><Super>space']"
-        echo "switch-input-source-backward=['']"
         # Fedora also binds Alt+F5, which collides with application shortcuts
         echo "unmaximize=['<Super>Down']"
         echo
@@ -241,15 +238,6 @@ apps=['com.microsoft.VSCode.desktop', 'virt-manager.desktop']
 # bundled palette works for everyone immediately.
 [org/gnome/Ptyxis/Profiles/PTYXIS_UUID_PLACEHOLDER]
 palette='Catppuccin Mocha'
-
-# Search Light's own settings live in dconf, since its schema is not in the
-# global schema directory. Only the shortcut is set: Super+Space is free
-# because input-source switching moved to Shift+Super+Space above, and
-# without this it would do nothing (upstream ships no default shortcut). Its
-# appearance stays upstream's -- Bluefin's size, border and colour tweaks are
-# deliberately not carried over.
-[org/gnome/shell/extensions/search-light]
-shortcut-search=['<Super>space']
 EOF
 
     # The keybindings heredoc above is quoted so nothing in it expands; put

@@ -325,7 +325,6 @@ support for the next GNOME — the moment a fork can be rebased or retired:
 | Bazaar Companion | [LorbusChris/bazaar-companion](https://github.com/LorbusChris/bazaar-companion) | [bazaar-org/bazaar-companion](https://github.com/bazaar-org/bazaar-companion) | not packaged by Fedora |
 | Caffeine | [LorbusChris/gnome-shell-extension-caffeine](https://github.com/LorbusChris/gnome-shell-extension-caffeine) | [eonpatapon/gnome-shell-extension-caffeine](https://github.com/eonpatapon/gnome-shell-extension-caffeine) | fork declaring the current shell |
 | Gradia Capture | [LorbusChris/gradia-capture](https://github.com/LorbusChris/gradia-capture) | [AlexanderVanhee/gradia-capture](https://github.com/AlexanderVanhee/gradia-capture) | not packaged by Fedora |
-| Search Light | [LorbusChris/search-light](https://github.com/LorbusChris/search-light) | [icedman/search-light](https://github.com/icedman/search-light) | fork declaring the current shell |
 | Weather or Not | [gitlab.gnome.org/lorbus](https://gitlab.gnome.org/lorbus/gnome-shell-extension-weather-or-not) | [somepaulo/weather-or-not](https://gitlab.gnome.org/somepaulo/weather-or-not) | dropped from Fedora after F43 |
 | Mosaic WM | [CleoMenezesJr/MosaicWM](https://github.com/CleoMenezesJr/MosaicWM), pinned twice (`main` for GNOME 50, `gnome-51` for 51) | *is* upstream | not packaged anywhere |
 | System Monitor | [gitlab.gnome.org/lorbus](https://gitlab.gnome.org/lorbus/gnome-shell-extensions) | [GNOME/gnome-shell-extensions](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | Fedora's build only opens GNOME System Monitor; the fork prefers Mission Center and adds CPU, GPU and disk temperature readouts |
@@ -345,7 +344,7 @@ in [extensions.sh](build_files/extensions.sh), rendered into
 | Enabled on | Extensions |
 | --- | --- |
 | every platform | AppIndicator, Bazaar Companion, Caffeine, Gradia Capture, Network Displays |
-| `bluespin`, `bluespin-dx`, `bluespin-surface` | Search Light, Weather or Not (both need a keyboard or a landscape bar the phone lacks) |
+| `bluespin`, `bluespin-dx`, `bluespin-surface` | Weather or Not (needs a landscape bar the phone lacks) |
 | `bluespin-dx` | System Monitor, Mosaic WM |
 
 Screen Rotate ships installed on every platform but is enabled nowhere for
