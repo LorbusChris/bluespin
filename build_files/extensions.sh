@@ -74,7 +74,7 @@ GRADIA_INTEGRATION_UPSTREAM_COMMIT=0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9
 # last main commit that declared 50, with no Renovate line to bump it off it.
 MOSAICWM_50_COMMIT=d6c7804de4a84aca428ca27df565eee68761e6ab
 # renovate: datasource=git-refs depName=https://github.com/CleoMenezesJr/MosaicWM branch=main
-MOSAICWM_51_COMMIT=623ddd45fc48123b775eecb70a4f948908cfba39
+MOSAICWM_51_COMMIT=a725097da79a2007bc18b3c9ac24eb235b705d0c
 
 # renovate: datasource=git-refs depName=https://github.com/LorbusChris/search-light branch=main
 SEARCH_LIGHT_COMMIT=846ca1d2970d4a5f71e90c8f4ac8f6ed430a9cd0
