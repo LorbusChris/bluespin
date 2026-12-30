@@ -1,0 +1,12 @@
+#!/bin/bash
+# Take over the alarms, timers and world clocks of the Clocks flatpak, which
+# the RPM replaced: a flatpak keeps its settings in a keyfile of its own, in
+# the format that `dconf load` reads. Only while Clocks has no settings
+# outside of the flatpak yet, so nothing is ever overwritten.
+set -euo pipefail
+
+keyfile="${HOME}/.var/app/org.gnome.clocks/config/glib-2.0/settings/keyfile"
+[[ -f "${keyfile}" ]] || exit 0
+[[ -z "$(dconf dump /org/gnome/clocks/)" ]] || exit 0
+
+awk '/^\[/ { ours = /^\[org\/gnome\/clocks[]\/]/ } ours' "${keyfile}" | dconf load /
