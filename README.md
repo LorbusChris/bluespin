@@ -491,7 +491,7 @@ Everything in a shipped image that is not from Fedora's own repos:
 | [lorbus/calls](https://copr.fedorainfracloud.org/coprs/lorbus/calls/) COPR (dx, fp5) | `calls` |
 | [lorbus/NetworkManager](https://copr.fedorainfracloud.org/coprs/lorbus/NetworkManager/) COPR (dx, fp5) | `NetworkManager`, replacing Fedora's |
 | [lorbus/libcamera](https://copr.fedorainfracloud.org/coprs/lorbus/libcamera/) COPR (fp5) | `libcamera` with software ISP autofocus, `pipewire` rebuilt against it |
-| [lorbus/modemmanager](https://copr.fedorainfracloud.org/coprs/lorbus/modemmanager/) COPR (fp5) | `ModemManager`, replacing Fedora's |
+| [lorbus/modemmanager](https://copr.fedorainfracloud.org/coprs/lorbus/modemmanager/) COPR (fp5) | `ModemManager`, `libqmi`, `mobile-broadband-provider-info` and `cellbroadcastd`, replacing Fedora's |
 | [@mobility/surface](https://copr.fedorainfracloud.org/coprs/g/mobility/surface/) COPR (surface) | the surface `kernel`, `iptsd` |
 | [@mobility/sc7280](https://copr.fedorainfracloud.org/coprs/g/mobility/sc7280/) COPR (fp5) | the sc7280 `kernel` |
 | [@mobility/gnome-mobile](https://copr.fedorainfracloud.org/coprs/g/mobility/gnome-mobile/) COPR (fp5) | the mobile `gnome-shell`, `mutter`, `gnome-settings-daemon` and `gnome-initial-setup`, replacing Fedora's |
