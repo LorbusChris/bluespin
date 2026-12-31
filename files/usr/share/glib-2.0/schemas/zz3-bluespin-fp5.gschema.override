@@ -15,9 +15,6 @@ screen-keyboard-enabled=true
 show-battery-percentage=true
 
 [org.gnome.mutter]
-# Fractional scaling. A phone panel needs a non-integer scale to be legible,
-# and monitors.xml uses <layoutmode>logical</layoutmode>, which requires this.
-experimental-features=['scale-monitor-framebuffer']
 # Edge tiling on a screen that fits one window is only ever an accident.
 edge-tiling=false
 
