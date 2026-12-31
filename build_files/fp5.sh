@@ -179,11 +179,19 @@ fi
 # modem crashing. Drop this once Fedora ships the fix; the check below fails
 # the build when Fedora's version sorts higher. allow_vendor_change: Fedora
 # to COPR is a vendor change, and without it dnf5 says "Nothing to do".
+# It also has upstream's cell broadcast support for QMI modems, which takes
+# the newer libqmi next to it, and the provider database with its channels.
 mm_copr=copr:copr.fedorainfracloud.org:lorbus:modemmanager
 copr_repo lorbus/modemmanager
 dnf -y upgrade --enable-repo="${mm_copr}" --from-repo="${mm_copr}" \
-    --setopt=allow_vendor_change=true 'ModemManager*'
+    --setopt=allow_vendor_change=true \
+    'ModemManager*' 'libqmi*' mobile-broadband-provider-info
 [[ "$(dnf -q repoquery --installed --qf '%{from_repo}' ModemManager)" == "${mm_copr}" ]]
+
+# Emergency alerts of the authorities (cell broadcast; DE-Alert in Germany):
+# cellbroadcastd receives them from ModemManager, and gnome-shell shows them.
+dnf -y install --enable-repo="${mm_copr}" --from-repo="${mm_copr}" cellbroadcastd
+systemctl --global enable cellbroadcastd.service
 
 # NetworkManager from our own COPR, as on dx. Only its own packages come
 # from the COPR; the check fails once Fedora's version sorts higher.
