@@ -1,5 +1,8 @@
 [Unit]
 Description=Wake up the phone to fetch messages
+# With the session rather than timers.target, which is reached before the
+# session class is known. The login screen's user may not wake up the phone.
+ConditionEnvironment=!XDG_SESSION_CLASS=greeter
 
 # To turn it off: systemctl --user mask --now message-check.timer
 [Timer]
@@ -7,4 +10,4 @@ OnCalendar=*:0/15
 WakeSystem=yes
 
 [Install]
-WantedBy=timers.target
+WantedBy=gnome-session.target
