@@ -371,6 +371,8 @@ dnf -y install --enable-repo=copr:copr.fedorainfracloud.org:lorbus:network-displ
     gnome-network-displays gnome-network-displays-extension
 # The extension needs the daemon in the session; no preset enables it.
 systemctl --global enable network-displays-daemon.service
+install -Dm0644 /ctx/files/usr/lib/systemd/user/network-displays-daemon.service.d/50-bluespin-session.conf \
+    /usr/lib/systemd/user/network-displays-daemon.service.d/50-bluespin-session.conf
 
 # Clocks from our own COPR instead of the flatpak: a flatpak cannot wake up
 # the device for an alarm, nor does it start with the session. Fedora's
