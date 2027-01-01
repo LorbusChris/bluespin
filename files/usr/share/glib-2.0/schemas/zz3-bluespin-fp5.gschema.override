@@ -24,7 +24,8 @@ idle-delay=uint32 60
 
 [org.gnome.settings-daemon.plugins.power]
 sleep-inactive-battery-timeout=300
-sleep-inactive-ac-timeout=900
+# Like Android: with the display off but online, so that messages come in right away.
+sleep-inactive-ac-type='nothing'
 power-button-action='suspend'
 
 [org.gnome.desktop.screensaver]
