@@ -172,15 +172,12 @@ else
     echo "::notice::The FP5 UCM no longer uses dummystreamhack: drop it from fp5.sh."
 fi
 
-# ModemManager from our own COPR: Fedora's 1.24.2 plus upstream's netlink
-# use-after-free fix (MR !1509, issue #1110). Without it ModemManager
-# segfaults in netlink_messages_cb whenever the QMAP data connection is
-# re-established -- mobile data off and on again -- which looks like the
-# modem crashing. Drop this once Fedora ships the fix; the check below fails
-# the build when Fedora's version sorts higher. allow_vendor_change: Fedora
-# to COPR is a vendor change, and without it dnf5 says "Nothing to do".
-# It also has upstream's cell broadcast support for QMI modems, which takes
-# the newer libqmi next to it, and the provider database with its channels.
+# ModemManager and libqmi from our own COPR, newer than Fedora's: no more
+# crashes when mobile data goes off and on again or the phone suspends, and
+# support for cell broadcast. The provider database has its channels. The
+# check below fails the build when Fedora's version sorts higher; drop this
+# once Fedora ships ModemManager 1.26. allow_vendor_change: Fedora to COPR is
+# a vendor change, and without it dnf5 says "Nothing to do".
 mm_copr=copr:copr.fedorainfracloud.org:lorbus:modemmanager
 copr_repo lorbus/modemmanager
 dnf -y upgrade --enable-repo="${mm_copr}" --from-repo="${mm_copr}" \
